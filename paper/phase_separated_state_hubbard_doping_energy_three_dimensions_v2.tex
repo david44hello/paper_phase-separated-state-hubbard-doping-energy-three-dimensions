@@ -1,0 +1,1329 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,enumitem,booktabs,graphicx}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\setlength{\textfloatsep}{16pt plus 2pt minus 4pt}
+\dimen\footins=9.2in
+\skip\footins=6pt plus 4pt minus 2pt
+\hypersetup{
+  pdftitle={Splitting into Two Magnetic Phases Minimizes the 3D Hubbard Doping Energy to Leading Order at Strong Repulsion and Light Doping},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\Sb}{\mathbf{S}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dd}{\,d}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\kb}[1]{\lvert #1\rangle\langle #1\rvert}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\vol}{vol}
+
+\title[The doping energy of the three-dimensional Hubbard model]{Splitting into Two Magnetic Phases Minimizes the 3D Hubbard Doping Energy to Leading Order at Strong Repulsion and Light Doping}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B10; Secondary 81V74, 35P15, 65G30}
+\keywords{Hubbard model, $t$-$J$ model, phase separation, doped antiferromagnet, Nagaoka ferromagnetism, strong coupling, magnetic Schr\"odinger operators, Berezin--Li--Yau inequality, interval arithmetic}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25583914}{December 23, 2026, 23:50 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/ZQKPK.GLXHJ}{mathpreprints.org/ZQKPK.GLXHJ}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+When a few electrons are taken out of an antiferromagnet with strong repulsion, the holes may gather in a ferromagnetic region and leave the rest undoped. This picture goes back to Visscher and to Emery, Kivelson and Lin. The energy of such a state is only an upper bound, and it remained open whether another state has lower energy. We prove for the Hubbard model on the simple cubic lattice that, to leading order, no state has lower energy: the first correction to the energy $-6t$ of each hole is exactly that of this state. This holds in the thermodynamic limit, for repulsion $U\to\infty$ and a hole density of order $U^{-3/5}$ at which the ferromagnetic region does not fill the lattice. In the ground states, a small window at a random place then shows a ferromagnet or an antiferromagnet, with probabilities equal to the fractions of the lattice in the two phases. Many separate ferromagnetic regions are not excluded. At infinite repulsion, also in the thermodynamic limit, no state of a dilute gas of holes has a lower kinetic energy than the polarized one, to leading order in the density. The proof uses a new inequality for fermions in a turning spin background and is partly computer-assisted.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/ZQKPK.GLXHJ}{mathpreprints.org/ZQKPK.GLXHJ} and \href{https://github.com/david44hello/paper_phase-separated-state-hubbard-doping-energy-three-dimensions/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-23, 23:50 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25583914}{doi:10.5281/zenodo.25583914} (latest \href{https://doi.org/10.5281/zenodo.25583913}{25583913}) \textperiodcentered{} \href{https://github.com/david44hello/paper_phase-separated-state-hubbard-doping-energy-three-dimensions/tree/v1}{GitHub v1}
+\item \textbf{2026-12-24, 23:00 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25610743}{doi:10.5281/zenodo.25610743} \textperiodcentered{} \href{https://github.com/david44hello/paper_phase-separated-state-hubbard-doping-energy-three-dimensions/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\fontsize{6.7}{9}\selectfont Lean 4 source: \href{https://github.com/david44hello/paper_phase-separated-state-hubbard-doping-energy-three-dimensions/tree/main/lean}{https://github.com/david44hello/paper\_phase-separated-state-hubbard-doping-energy-three-dimensions/tree/main/lean}}
+\setcounter{footnote}{2}
+
+
+\section{Introduction}\label{sec:intro}
+
+What happens to an antiferromagnetic insulator when a few electrons are taken out? In 1974 Visscher \cite{Visscher} studied the Hubbard model on the simple cubic lattice at strong repulsion. The result was that the ferromagnetic state, which was usually assumed to be the ground state near half filling, is unstable, and that the system separates into an antiferromagnetic and a ferromagnetic phase of different density. In 1990 Emery, Kivelson and Lin \cite{EKL} argued for the $t$-$J$ model that the holes do not spread over the crystal. They gather in one part of it and leave the rest undoped. If the repulsion $U$ on a site is strong, all spins should be parallel in the part with the holes, because a hole moves best between parallel spins.
+
+Such arguments compare the energies of trial states, and a trial state gives only an upper bound. Emery, Kivelson and Lin themselves pointed out, as reported in \cite{WhSc}, that their argument does not exclude other phase-separated states of lower energy. We prove for both models on the simple cubic lattice that no state has lower energy, to leading order in the limit where $U$ tends to infinity and the hole density tends to zero like $U^{-3/5}$. More precisely, a hole at the bottom of its band has the energy $-6t$, where $t$ is the hopping amplitude, and the first correction to this value is exactly that of the separated state. We also determine what a local observer sees in the ground states, in a small window placed at random: either a ferromagnet or an antiferromagnet, with probabilities equal to the volume fractions of the separated state. Figure~\ref{fig:lever} compares this with what was known before. The companion paper \cite{III} proves the same for the square lattice.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figure1_d3_red.pdf}
+\caption{The part of the crystal that is ferromagnetic, in the limit of Theorem~\ref{thm:strong}. (a) Our earlier paper \cite{I} leaves the gray wedge open, and it holds only for densities below $0.748$ on this scale. The red region is excluded. (b) Theorem~\ref{thm:strong}: the fraction is equal to the density on this scale. This is the lever rule for two phases. The open circle marks the end of the range of densities in the theorem. The small crystal is schematic. The theorem does not say that the holes form one connected region.}
+\label{fig:lever}
+\end{figure}
+
+\subsection{The physical picture}\label{sec:picture}
+We measure energies in units of $t$, so $t=1$, and write $J=4/U$ for the exchange coupling. Two energies compete. A hole approaches its minimum kinetic energy $-6$ only where the surrounding spins are nearly parallel, since otherwise its motion disturbs the spins. For example, if the hole goes once around a plaquette, it permutes the three other spins cyclically, and only a state that is symmetric in these spins is unchanged by this. If one leaves out closed loops, as in the approximation of Brinkman and Rice \cite{BR}, the band of a hole in a N\'eel background ends at $-2\sqrt5\approx-4.47$. The exact band has a tail that reaches $-6$, but there the hole has to align the spins around it. For small $J$, the loss of about $1.5$ without such an alignment is much larger than all energies of order $J^{2/5}$. But parallel spins form no singlets, so a polarized region loses exchange energy at every site.
+
+In a polarized region with $\rho$ holes per site, the holes form a free gas of spinless fermions. We call such a region with its holes the \emph{metal}. For small $\rho$ the kinetic energy per site, measured from $-6$ for each hole, is $K_3\rho^{5/3}$ to leading order, with $K_3=\frac35(6\pi^2)^{2/3}\approx9.116$. The metal loses the exchange energy $aJ$ per site, where $-aJ$ is the energy per site of the undoped antiferromagnet. Together, the energy per hole is
+\begin{equation}\label{eq:price}
+ K_3\rho^{2/3}+\frac{aJ}\rho .
+\end{equation}
+The first term grows with $\rho$ and the second one falls. The sum is smallest when $\frac23K_3\rho^{5/3}=aJ$. The left side is the pressure of the Fermi gas, so the pressure of the holes balances the exchange energy. This gives
+\begin{equation}\label{eq:balance}
+ \begin{aligned}
+ &\text{the best density}&\rho&=\rho_*J^{3/5},&\rho_*&=\Big(\frac{3a}{2K_3}\Big)^{3/5},\\
+ &\text{and the energy per hole}&&\kappa_3J^{2/5},&\kappa_3&=\tfrac53K_3\rho_*^{2/3} .
+ \end{aligned}
+\end{equation}
+The index of $\kappa_3$ stands for the dimension. Three fifths of this energy are kinetic, and two fifths are lost exchange energy. If the crystal has fewer than $\rho_*J^{3/5}$ holes per site, then the metal fills only a part of it, and the rest is an undoped antiferromagnet. This is the common tangent in Figure~\ref{fig:tangent}. The ferromagnetic fraction of the crystal is then the hole density divided by the density of the metal.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig2_energy_3d.pdf}
+\caption{Why the crystal separates. The energy per site is measured from the undoped antiferromagnet, with $6$ added for each hole, and divided by $J$, in the limit $U\to\infty$. Here $c$ is the hole density divided by $J^{3/5}$. Blue: the whole crystal is polarized. The holes move freely, but the exchange energy $aJ$ is lost at every site. Green: the tangent through the antiferromagnet. It touches the blue curve at $c=\rho_*$ and has the slope $\kappa_3$. Between its two end points the crystal is a mixture of the two phases. The arrow shows the gain for the density of the crystal in Figure~\ref{fig:lever}. Theorem~\ref{thm:strong} shows that, to leading order, no state lies below the green line. The numbers use $a=1.652$.}
+\label{fig:tangent}
+\end{figure}
+
+Numerically $a\approx1.652$ \cite{OHZ}. This is the usual value $0.902$ of $-\sum\Sb_x\cdot\Sb_y$ per site, plus $\frac14$ for each of the three bonds per site, because we write the exchange energy with projections onto singlets. The N\'eel state and a bound of Anderson \cite{Anderson} show that $1.5\le a\le1.75$. With the numerical value
+\[
+ \rho_*\approx0.458,\qquad\kappa_3\approx9.02 .
+\]
+In the original units, the metal has about $1.05\,(t/U)^{3/5}$ holes per site, and the energy per hole measured from $-6t$ is $15.7\,t\,(t/U)^{2/5}$. At $U=100\,t$ these numbers are $0.066$ and $2.5\,t$. The second one is not small compared with $6t$, and the leading order cannot be expected to be accurate at this $U$. We have no error estimate at a fixed $U$. Our theorems do not use the numerical value of $a$.
+
+A single hole can also make its own ferromagnetic ball of radius about $J^{-1/5}$, the Nagaoka polaron. Its energy is known to leading order \cite{G} and equals $1.86\,\kappa_3J^{2/5}$ for every value of $a$, since both energies are proportional to $a^{2/5}$. A gas of well-separated polarons therefore has a higher energy than the state with two phases.
+
+A more complicated state could have a lower energy, for two reasons. First, the spins of the metal may turn slowly in space. If the directions along a loop enclose a solid angle, then a hole that moves around the loop collects a Berry phase, as in a magnetic field, and on a lattice a magnetic field can lower the kinetic energy of fermions, for example in a half-filled band \cite{LiebFlux}. For a dilute gas it is not known in general whether this can happen to leading order in the density. Second, the spins may be entangled and react to a hole nearby. We show that neither of the two helps, to leading order.
+
+\subsection{Main results}\label{sec:strong}
+Let $\Lambda=(\Z/L\Z)^3$ with $L\ge4$ even, and $N=L^3$. The Hubbard model on $\Lambda$ is
+\[
+ H=V_{\rm hop}+\frac U2\sum_{x}(n_x-1)^2,\qquad V_{\rm hop}=-\sum_{\langle x,y\rangle,\sigma}\big(c^\dagger_{x\sigma}c_{y\sigma}+c^\dagger_{y\sigma}c_{x\sigma}\big).
+\]
+$E_h$ is its lowest energy with $N-h$ electrons, so that $h$ is the number of holes. Let $\Pi$ be the projection onto the states with no doubly occupied site. On its range, with $h$ holes, let
+\[
+ K=\Pi V_{\rm hop}\Pi+6h,\qquad H_{tJ}=\Pi V_{\rm hop}\Pi-J\sum_{\langle x,y\rangle}P_{xy},\qquad J=\frac4U ,
+\]
+where $P_{xy}=\frac14n_xn_y-\Sb_x\cdot\Sb_y$ is the projection onto the singlet of the spins at $x$ and $y$, and zero if one of the sites is empty. $F_h$ is the lowest energy of $H_{tJ}$ with $h$ holes. The operator $K\ge0$ is the kinetic energy of the holes, measured from the bottom of their band.
+
+\emph{Infinite repulsion.} We begin with $J=0$. If all spins are parallel, the holes are free spinless fermions, and in the thermodynamic limit at low density $\rho$ their lowest kinetic energy per site is $K_3\rho^{5/3}$ to leading order. Let $e_\infty(\rho)$ be the lower limit ($\liminf$), over all sequences with $L\to\infty$ and $h/N\to\rho$, of the smallest value of $\langle K\rangle/N$ over all states with $h$ holes.
+
+\begin{theorem}\label{thm:infinite}
+For $d=3$, $\displaystyle\lim_{\rho\to0}\rho^{-5/3}e_\infty(\rho)=K_3$.
+\end{theorem}
+
+The same is true with the upper limit in the definition of $e_\infty$, because the polarized states give the upper bound on every torus. Thus a dilute gas of holes gains nothing, to leading order in the density, from any spin arrangement, classical or entangled. The theorem does not say that the ground state is polarized, because terms of higher order in the density could favor another state. In this theorem the volume goes to infinity first, at a fixed density.
+
+\emph{Strong repulsion.} Now let $J>0$. The natural unit of length is
+\[
+ R=J^{-1/5} ,
+\]
+because by \eqref{eq:balance} the holes of the metal have a mean distance of $\rho_*^{-1/3}R\approx1.3\,R$. Let $a$ be the limit of $-F_0/(JN)$ as $L\to\infty$. This is the number $a$ of Section~\ref{sec:picture}. With \eqref{eq:balance}, the energy per hole is $\kappa_3R^{-2}$. The doping energies are
+\[
+ X_h=E_h-E_0-h\Big(\frac U2-6\Big)\qquad\text{and}\qquad Y_h=F_h-F_0+6h .
+\]
+In the usual form of the Hubbard model, with the repulsion $U\sum_xn_{x\uparrow}n_{x\downarrow}$, the energy changes by $-6h+X_h$ if $h$ electrons are taken out. We consider limits
+\begin{equation}\label{eq:limit}
+ R\to\infty,\qquad L/R\to\infty,\qquad \frac hN\,R^3\to c ,
+\end{equation}
+so that $c$ is the hole density in units of $J^{3/5}$. We look at the spins of the ground states in a finite window at a random place. More precisely, we consider \emph{translation-averaged local spin limits}, that is, limits along subsequences of the expectations of all local spin observables after averaging over the translations of the torus. The hole density tends to zero, so these limits are states of spins $\frac12$ on the whole lattice $\Z^3$. We write $\omega_{\rm sat}$ for a translation invariant state of spins $\frac12$ on $\Z^3$ that is supported on the totally symmetric spin states in every finite window, and $\omega_{\rm AF}$ for one that has the minimal Heisenberg energy density. Thus $\omega_{\rm sat}$ is a fully polarized ferromagnet, or a mixture of such states with different directions, and $\omega_{\rm AF}$ is an undoped antiferromagnet. We do not assume that such states are unique.
+
+\begin{theorem}\label{thm:strong}
+Let $d=3$ and $0<c<\rho_*$. In the limit \eqref{eq:limit}
+\[
+ \frac{R^2X_h}h\to\kappa_3,\qquad\frac{R^2Y_h}h\to\kappa_3 ,
+\]
+and every translation-averaged local spin limit of ground states of $H$ or $H_{tJ}$ is of the form
+\[
+ \frac c{\rho_*}\,\omega_{\rm sat}+\Big(1-\frac c{\rho_*}\Big)\omega_{\rm AF}
+\]
+with two states of this kind, which may depend on the limit.
+\end{theorem}
+
+The same statements hold if we first let $L\to\infty$ at a fixed hole density $h/N\to\delta$ with $0<\delta<1$ and a fixed $U$, and then $R\to\infty$ with $\delta R^3\to c$. This follows by taking diagonal sequences, as in \cite{G}. In the same way one sees that the convergence of the energies is uniform, as $R$ and $L/R$ tend to infinity, for $hR^3/N$ in every closed interval inside $(0,\rho_*)$. The theorem proves Conjecture 9.1 of \cite{G} for $d=3$ and all $0<c<\rho_*$. 
+
+The $t$-$J$ model leaves out the hops over three sites. They act only next to a hole, and change the energy by at most a constant times $J$ per hole, while the leading term is of order $J^{2/5}$. By \cite[Theorem 1.2]{G} all differences between the two models together change the doping energy by at most $CU^{-1/2}$ per hole, for large $U$. This is negligible compared with $J^{2/5}$. 
+
+For $\rho_*\le c<1$ the same proof gives $R^2X_h/h\to K_3c^{2/3}+a/c$, the value of the fully polarized state. This is a statement about the energy only. The condition $c<1$ comes only from \cite{G}.
+
+\subsection{What the theorems do not say}\label{sec:limits}
+Theorem~\ref{thm:strong} concerns leading-order energies and local spin observables.
+\begin{itemize}[leftmargin=1.4em]
+\item It does not say that the ferromagnetic part is one connected region, or how large its pieces are. Many separate regions are not excluded, and a local observer cannot see the difference.
+\item It is a statement about the limit $U\to\infty$ at hole densities of order $U^{-3/5}$, and says nothing about any fixed value of $J/t$. The length scale $R=(U/4t)^{1/5}$ grows very slowly: it is only about two lattice spacings at $U=100\,t$, and it reaches ten at $U=4\cdot10^5\,t$. The theorem therefore neither confirms nor contradicts numerical work at such couplings as $U=100\,t$. Long-range Coulomb forces are not included.
+\item The word metal is only a name. We do not prove that the ferromagnetic part conducts. All that we know of $\omega_{\rm AF}$ is its energy. Long-range order on the cubic lattice was proved by Kennedy, Lieb and Shastry \cite{KLS}, but we do not use it.
+\end{itemize}
+
+\subsection{Fermions in a turning spin background}\label{sec:texture}
+We now describe the inequality behind the lower bounds. Suppose that a hole moves in a background of spins with the direction $\boldsymbol n(x)$, which changes slowly with $x$. Its wave function is $\chi(x)f(x)$, where the unit vector $\chi(x)\in\C^2$ is a spinor in the direction $\boldsymbol n(x)$. If the background is rigid, the kinetic energy is
+\begin{equation}\label{eq:rigid}
+ \int\abs{\nabla(\chi f)}^2=\int\abs{(\nabla+iA)f}^2+W\abs f^2 .
+\end{equation}
+Here $A$ is the Berry connection, and $W$ is the cost of the turning of the spins. We call such a background a \emph{texture}, and define $A$ and $W$ for vectors with any number of components. Let $\Omega\subset\R^3$ be open with finite volume, and let $\chi:\Omega\to\C^m$ be smooth with $\abs{\chi(x)}=1$. Let $P(x)=\kb{\chi(x)}$ and
+\[
+ A=-i\ip\chi{\nabla\chi},\qquad W=\abs{\nabla\chi}^2-\abs{\ip\chi{\nabla\chi}}^2=\tfrac12\tr\abs{\nabla P}^2 .
+\]
+For $m=2$ and the unit vector $\boldsymbol n=\ip\chi{\boldsymbol\sigma\chi}$ we have $W=\frac14\abs{\nabla\boldsymbol n}^2$.
+
+In a flat spiral with the wave vector $k$, for example, the directions $\boldsymbol n(x)$ lie in a plane, $W=\frac14\abs k^2$, and with a suitable phase of $\chi$ we have $A=0$. This texture only costs energy. If the directions do not lie in a plane, then $A$ can act like a magnetic field, and this could be an advantage.
+
+In the Hubbard model the background is not rigid. The spins next to the hole react, and this makes the turning cheaper. We show in Sections~\ref{sec:flips} and \ref{sec:angle} that at least $\alpha_3W$ remains, up to small errors, with
+\begin{equation}\label{eq:alpha}
+ \alpha_3=\frac{1-\gamma}{1+\gamma}=0.6531\ldots,\qquad\gamma=g(0)-g(2e_1)=0.2098\ldots,
+\end{equation}
+where $g$ is the Green function of the Laplacian of $\Z^3$, normalized as in Section~\ref{sec:flips}. The same number follows from a known formula for the spin stiffness of the polarized state at infinite repulsion \cite[(B19), (B20)]{Okabe}, as the ratio to its value for a rigid background, in the limit of low hole density, see also \cite{SKA}. We therefore need to know whether a texture can help the holes if it costs only $\alpha_3W$. Let $\lambda_1\le\lambda_2\le\dots$ be the eigenvalues, or the values given by the variational principle, of $-(\nabla+iA)^2+\alpha W$ in $\Omega$ with Dirichlet boundary conditions.
+
+\begin{theorem}\label{thm:texture}
+For $\alpha\ge0.653$, every $\Omega$ and every $\chi$ as above, and every $\mu>0$,
+\[
+ \sum_j(\mu-\lambda_j)_+\le L_{1,3}\,\mu^{5/2}\abs\Omega,\qquad L_{1,3}=\frac1{15\pi^2} .
+\]
+\end{theorem}
+
+In physical terms, fill all levels below the chemical potential $\mu$ with spinless fermions. Then $-\sum_j(\mu-\lambda_j)_+$ is the smallest value of the energy minus $\mu$ times the number of particles. For free fermions it is $-\mu^{5/2}/(15\pi^2)$ per unit volume. The theorem says that no texture in any region leads to a lower value than the free gas, if its turning costs at least $0.653\,W$.
+
+For $\alpha=1$ this follows from \eqref{eq:rigid} and the argument of Berezin \cite{Berezin} and Li and Yau \cite{LY}. For $\alpha=0$ it would be the magnetic version of their inequality. This is known for constant fields \cite{ELV}, and for every field if the first power of $(\mu-\lambda_j)_+$ is replaced by a power of at least $\frac32$ \cite{LW}. For the first power and an arbitrary field it is open to our knowledge, see the discussion in \cite{FH}. We chose the number $0.653$ slightly below $\alpha_3$ in \eqref{eq:alpha}.
+
+In two dimensions the number that corresponds to $\alpha_3$ is $1/(\pi-1)=0.467$. For the square lattice the method of this paper is not sufficient. It is treated in \cite{III} with a different inequality.
+
+\subsection{Ideas of the proof}\label{sec:ideas}
+In \cite{I} we proved Theorem~\ref{thm:infinite} up to the factor $0.941$, and the energy in Theorem~\ref{thm:strong} up to $3.6$ percent. There the holes also moved in a background of turning spins, but only its Berry phase was taken into account. The energy of the background itself was given up, and this is where the factor was lost. Here we keep it.
+\begin{enumerate}[leftmargin=1.9em,label=(\arabic*)]
+\item \emph{Holes as spinless fermions} (Section~\ref{sec:labels}). We divide the lattice into cells of side $l$, much larger than $1$ and much smaller than the distance between the holes. The spins of a cell form a large quantum top. We resolve their state into states with a direction $\chi_D$ and a set $B_D$ of flipped spins. For given labels the wave function is an antisymmetric function of the positions of the holes. In this sense the holes are spinless fermions in a background that is fixed for each label.
+\item \emph{The cost of a turning background} (Section~\ref{sec:flips}). A flipped spin next to a hole disturbs its motion like a dipole. The dipole moves with the hole. The energy of this motion is what remains of $W$, and it gives the number $\alpha_3$.
+\item \emph{Pairs of momenta} (Section~\ref{sec:pair}). A texture mixes a momentum $p$ with other momenta $p+K$. This drives particles out of the Fermi ball. The texture costs only $0.653\,W$ and not $W$, and this saves energy. We show that the particles outside the Fermi ball and the empty places inside it cost at least as much. Let $P$ be the projection onto all orbitals $\chi f$ of a texture $\chi$, and $\Gamma$ the projection onto the filled ones. Then $\Gamma$ and $P-\Gamma$ are both projections. The function $P(x)=\kb{\chi(x)}$ depends, in momentum space, only on the difference $K$ of two momenta. This leads to a lower bound of the form
+\[
+ \text{energy}-\text{free value}\ \ge\ \int\tr\abs{\hat P(K)}^2\,\Xi(K)\,\frac{dK}{(2\pi)^3} ,
+\]
+where the energy is counted from the chemical potential, $\hat P$ is the Fourier transform of $P(x)$, and $\Xi$ is one explicit function for all textures. Weak, strong, slow and fast textures are treated in the same way. We show $\Xi\ge0$, partly with a computer.
+\item \emph{The angle between neighboring cells} (Section~\ref{sec:angle}). If the directions of two neighboring cells differ, then the amplitude for a flipped spin cannot vanish on both sides of the wall between them. But its mean value over a cell is zero. It therefore has to change on the way from the cell to the wall, and this change costs the energy in (2). The sum over all walls gives the energy $\alpha_3W$ of the turn, with the right constant.
+\end{enumerate}
+The side $l$ of the cells has to satisfy
+\begin{equation}\label{eq:window}
+ R^{2/5}\ll l\ll R^{1/2} .
+\end{equation}
+The first condition comes from the uncertainty principle. The total spin of $l^3$ spins has a direction only up to an angle of order $l^{-3/2}$. Two neighboring cells therefore seem to differ by such an angle even if nothing turns. A true rotation of this size would cost the hole about $(l^{-3/2}/l)^2=l^{-5}$. The false one costs nothing. Our lower bound loses this amount, which has to be much smaller than the energy $R^{-2}$ of a hole. The second condition comes from the walls where the spins of two cells do not fit together, for example because their directions differ too much. There our lower bound gives up the hops through the wall. On each line of sites through the wall only an energy of about $l^{-2}$ remains, at the sites next to the wall. This acts on the hole like a delta potential, and it stops a wave of momentum $1/R$ only if $l^{-2}\gg1/R$. In two dimensions the first condition becomes $R^{1/2}\ll l$, so that the two exclude each other. This is the second reason why \cite{III} needs new ideas.
+
+\subsection{Relation to earlier work}\label{sec:earlier}
+\emph{Phase separation.} For the simple cubic lattice the separation into two phases was found by Visscher \cite{Visscher}. For the square lattice the boundary of the separated phase was calculated in \cite{ITKAI} with a generalization of Visscher's method, see \cite[(6)]{IZKI}. Without hops to second neighbors this boundary is the balance of Section~\ref{sec:picture} for $d=2$, with the energy of the N\'eel state. The variational energy of Emery, Kivelson and Lin for the square lattice, as it is given in \cite{PL}, is the same balance with the numerical energy of the antiferromagnet. The ferromagnetic fraction $c/\rho_*$ was found for $d=2$ by a semiclassical calculation in \cite{EBHA}. What is new here is the proof that no other state has lower energy to leading order. In \cite{G} we proved that the local spin limits are mixtures of a ferromagnet and an antiferromagnet, with unknown fractions, and in \cite{I} we bounded the fraction for $c<0.748\,\rho_*$. For the Falicov--Kimball model, in which one spin species does not move, Freericks, Lieb and Ueltschi \cite{FLU} proved segregation away from half filling, at a fixed large repulsion.
+
+Au, Zhao and Nieh \cite{AZN} argued against phase separation at low doping, using the continuity of the density near the chemical potential at which the model is symmetric between particles and holes. Such a continuity allows a jump at a different chemical potential, for instance at the edge of the charge gap in the picture above.
+
+\emph{Infinite repulsion.} For one hole the polarized states are ground states by Nagaoka's theorem \cite{Nagaoka}. If the number of holes is at most $N^{\alpha}$ with $\alpha<\frac2{d+2}$, then the polarized states have the lowest energy up to an error that tends to zero as $N\to\infty$ \cite{SQT,Tian,Trugman}, see \cite{LiebReview}. There the density of the holes tends to zero with the volume. In Theorem~\ref{thm:infinite} the limit $L\to\infty$ is taken first, at a fixed density. For which densities some ground state has a spin proportional to the volume is Problem~2 in Lieb's review \cite{LiebReview}, and it stays open. How a moving hole reduces the spin stiffness of the polarized state has been studied since \cite{Nagaoka}, see \cite{SKA}, and \cite{ZB} for the triangular lattice.
+
+\subsection{Organization and conventions}\label{sec:conventions}
+In Section~\ref{sec:main} we state a general lower bound for the kinetic energy and derive Theorems~\ref{thm:infinite} and \ref{thm:strong} from it. Sections~\ref{sec:labels} to \ref{sec:angle} explain the ideas (1) to (4), and Section~\ref{sec:pair} contains the proof of Theorem~\ref{thm:texture}. Section~\ref{sec:proof} describes the proof of the lower bound, and Appendix~\ref{app:proof} contains it. The other appendices can be skipped at first reading. A short way through the paper is Section~\ref{sec:main}, the first paragraphs of Sections~\ref{sec:labels} to \ref{sec:pair}, and Sections~\ref{sec:angle} and \ref{sec:proof}.
+
+We use results of our earlier papers: from \cite{I} the representation of the states in Sections 2 to 4 with Lemmas 2.1, 2.2, 3.1, 3.2, 3.4 and 3.5 and Propositions 4.1 and 4.2, one step of Proposition 5.1, and parts of Sections 7 and 8, and from \cite{G} the comparison between the two models and the properties of local spin limits. More references are in \cite{I}.
+
+$C,c>0$ are universal constants that may change from line to line. The number $c$ in \eqref{eq:limit} is an exception. As in \cite{I}, distances of sites are measured in the maximum norm. Inner products are linear in the second variable. $A_-\ge0$ is the negative part of a self-adjoint operator $A$, $\tr$ is the trace of a matrix, and $\Tr$ the trace of an operator. The unit vectors of the lattice are $e_1,e_2,e_3$. Lattice differences are written with $\nabla$, for example $\nabla f(x)=f(x+e_a)-f(x)$ on the bond between $x$ and $x+e_a$. A few letters have two meanings: $a$ is the exchange energy of Section~\ref{sec:picture} and the number of a direction $e_a$, $h$ is the number of holes and in the appendices also a function on a line, $\delta$ is the hole density in Section~\ref{sec:strong} and a small parameter later, $R$ is $J^{-1/5}$ in the main text and a cut-off in Appendix~\ref{sec:limitproof}, $K$ is the kinetic energy of the holes or a difference of two momenta, $p$ is the ferromagnetic fraction in Section~\ref{sec:main} and a momentum elsewhere, $q$ is a ratio in Section~\ref{sec:main} and a map from Section~\ref{sec:pair} on, $s$ is a reading in Section~\ref{sec:main} and a site or a distance later, $m$ is an amplitude in Section~\ref{sec:flips} and a number or a momentum elsewhere, and $\eta$ is the hat function of Section~\ref{sec:angle} and a small number in the appendices.
+
+\section{Proof of the main results from one lower bound}\label{sec:main}
+
+Both theorems on the Hubbard model follow from one lower bound for the kinetic energy. It says that a dilute gas of holes in a set $\Omega$ of sites, in any spin state, costs at least as much as a free gas of spinless fermions in a large box with the same number of sites, up to small errors. The set can be chosen freely, but there is a penalty for holes outside it. Let $p_x$ be the projection onto the event that there is a hole at $x$. We think of $\varepsilon$ as the inverse distance between the holes.
+
+\begin{theorem}\label{thm:general}
+For all $M_0\ge1$ and $0<\zeta<1$ there are $\varepsilon_0>0$, $C_1$ and $Q_0$ such that the following holds for all $0<\varepsilon\le\varepsilon_0$, $L\ge C_1/\varepsilon$, $0<\mu\le M_0\varepsilon^2$ and every $\Omega\subset\Lambda$. Every state with $h\ge1$ holes satisfies
+\[
+ \langle K\rangle+Q_0\varepsilon^2\sum_{x\notin\Omega}\langle p_x\rangle\ \ge\ (\mu-\zeta\varepsilon^2)\,h-(1+\zeta)L_{1,3}\,\mu^{5/2}\abs\Omega .
+\]
+\end{theorem}
+
+The numbers $\zeta$ and $\varepsilon$ are small, and $\mu$ is a chemical potential that we can choose. Without the errors the right side is $\mu h-L_{1,3}\,\mu^{5/2}\abs\Omega$. Its largest value over $\mu$ is
+\begin{equation}\label{eq:legendre}
+ \max_\mu\big(\mu h-L_{1,3}\,\mu^{5/2}\abs\Omega\big)=K_3\,\frac{h^{5/3}}{\abs\Omega^{2/3}}\qquad\text{at }\mu=\Big(6\pi^2\frac h{\abs\Omega}\Big)^{2/3} ,
+\end{equation}
+the energy of $h$ free spinless fermions in a large box of the volume $\abs\Omega$. The proof of Theorem~\ref{thm:general} is described in Section~\ref{sec:proof} and given in Appendix~\ref{app:proof}. It uses nothing from this section.
+
+\begin{proof}[Proof of Theorem~\ref{thm:infinite}]
+The upper bound is the energy of free spinless fermions. For the lower bound we take $\varepsilon=\rho^{1/3}$, $\Omega=\Lambda$ and $\mu=(6\pi^2\rho)^{2/3}$ in Theorem~\ref{thm:general}, with $M_0=(6\pi^2)^{2/3}$. By \eqref{eq:legendre}
+\[
+ e_\infty(\rho)\ge K_3\rho^{5/3}-C\zeta\rho^{5/3}
+\]
+for small $\rho$. Since $\zeta$ is arbitrary, the theorem follows.
+\end{proof}
+
+For Theorem~\ref{thm:strong} the idea is as follows. The exchange energy tells us where the spins are antiferromagnetic. Only few holes can be there, because next to a mobile hole there are almost no singlets. Almost all holes live in the rest, a set $\Omega$ that contains a fraction $p$ of the sites, and the exchange energy of this set is lost. If we measure energies in units of $NJ$, the holes cost at least $K_3c^{5/3}/p^{2/3}$ by \eqref{eq:legendre}, and the lost exchange energy is $ap$. The sum is smallest at $p=c/\rho_*$.
+
+To make this precise, we need \cite[Theorem 1.2]{G} and three more facts from \cite{G}, in the form in which they are stated in \cite[Section 8]{I}. They hold along the limit \eqref{eq:limit} for every $c\in(0,1)$. We imagine that the number of singlets per site is measured in every block of a partition of the lattice into blocks, with a small uncertainty. A \emph{reading} $s:\Lambda\to\R$ is a possible result: $s(x)$ is the result in the block of $x$. Because of the uncertainty it can be slightly negative. After the measurement the state is $\psi_s$, and $\E$ is the average over the readings.
+\begin{enumerate}[label=(G\arabic*),leftmargin=3em]
+\item A ground state of $H$ or $H_{tJ}$ has the same translation-averaged local spin limits as an ensemble of states $\psi_s$ with $h$ holes and no doubly occupied site, indexed by readings $s$. If $\langle\cdot\rangle_s$ is the expectation in $\psi_s$, then
+\[
+ \E\big[\langle K\rangle_s+JD_s\big]\le Y_h+o(NJ),\qquad D_s=\frac{-F_0}J-\sum_{\langle x,y\rangle}\langle P_{xy}\rangle_s .
+\]
+Here $D_s$ is the number of singlets that are missing in $\psi_s$, compared with the undoped ground state.
+\item With $s_+=\max(s,0)$ we have $s_+\le a+o(1)$ uniformly. Holes avoid the singlets, and missing singlets are counted by the readings:
+\[
+ \E\sum_xs_+(x)\langle p_x\rangle_s=o(h),\qquad \E D_s\ge\E\sum_x\big(a-s_+(x)\big)-o(N) .
+\]
+\item Along a subsequence, let $1-p$ be the limit of $\frac1{aN}\E\sum_xs_+(x)$. If the states are ground states and $0<p<1$, then every translation-averaged local spin limit along a further subsequence is of the form $p\,\omega_{\rm sat}+(1-p)\,\omega_{\rm AF}$ with this number $p$.
+\end{enumerate}
+One can think of $p$ as the ferromagnetic fraction: $s_+(x)$ should be close to $a$ where the spins are antiferromagnetic, and close to zero where they are polarized. This picture is not used in the proof. In \cite[Section 8]{G} it is assumed that $c$ is small, but this is used only in Lemma 8.2 there, for $p<1$, which we prove here.
+
+\begin{proof}[Proof of Theorem~\ref{thm:strong}]
+We have $a\le3$, because the torus has $3N$ bonds and $P_{xy}\le1$, and so $\rho_*<1$. Since $J=R^{-5}$, we have $h/R^2=(c+o(1))NJ$. By \cite[Theorem 1.2]{G}, $\abs{X_h-Y_h}=o(hR^{-2})$, so it is enough to consider $Y_h$.
+
+\emph{Upper bound.} This is the trial state of Section~\ref{sec:picture}. We put $h$ polarized holes into the lowest states of a cube of volume $hR^3/\rho_*$ with Dirichlet conditions. This is asymptotically a fraction $c/\rho_*<1$ of the torus. Outside the cube we take the undoped state of lowest energy. The side of the cube is much larger than $R$. The holes cost $(K_3\rho_*^{2/3}+o(1))R^{-2}$ each. The lowest energy of the undoped torus is at least the sum of the lowest energies of the cube and of the rest, minus $J$ for each bond between them. Hence the lost exchange energy is at most $(a+o(1))J$ times the volume of the cube, and this is $(a/\rho_*+o(1))hR^{-2}$. The sum is $(\kappa_3+o(1))hR^{-2}$.
+
+\emph{The set of the holes.} We take a subsequence along which $R^2Y_h/h$ converges and the number $p\in[0,1]$ in (G3) exists. We fix $m>0$, $0<\zeta<1$ and $0<\eta_1<a$. For a reading $s$ let
+\[
+ \Omega_s=\{x:s_+(x)<\eta_1\} .
+\]
+We apply Theorem~\ref{thm:general} to $\psi_s$ and $\Omega_s$, with $\varepsilon=R^{-1}$, $\mu=mR^{-2}$ and $M_0=\max(1,m)$, and let $R\to\infty$. Since $\one(x\notin\Omega_s)\le s_+(x)/\eta_1$, the penalty for the holes outside $\Omega_s$ is $o(hR^{-2})$ on average over $s$, by (G2). The sum of $s_+$ is at most $(a+o(1))(N-\abs{\Omega_s})+\eta_1\abs{\Omega_s}$, so
+\[
+ \E\abs{\Omega_s}\le\Big(\frac{p\,a}{a-\eta_1}+o(1)\Big)N .
+\]
+
+\emph{The kinetic energy.} As $NJ=NR^{-5}$ and $h/(NR^{-3})\to c$, Theorem~\ref{thm:general} gives
+\[
+ \liminf\frac{\E\langle K\rangle_s}{NJ}\ge(m-\zeta)c-(1+\zeta)L_{1,3}\,m^{5/2}\,\frac{p\,a}{a-\eta_1} .
+\]
+Now we let $\zeta\to0$ and $\eta_1\to0$, for every fixed $m$. If $p=0$, the right side is then $mc$, which is not bounded in $m$. But the left side does not depend on $m$, and it is bounded by (G1) and the upper bound for $Y_h$, because $\E D_s\ge-o(N)$ by (G2). Hence $p>0$. By \eqref{eq:legendre} the maximum over $m$ is $K_3c^{5/3}/p^{2/3}$. This is the energy of a free gas in the fraction $p$ of the crystal.
+
+\emph{The balance.} We have $\liminf\E D_s/N\ge ap$ by (G2). We add this to the kinetic energy, use (G1) and divide by $c$. This gives
+\begin{equation}\label{eq:sumofcosts}
+ \liminf\frac{R^2Y_h}h\ge K_3\Big(\frac cp\Big)^{2/3}+\frac{ap}c=\kappa_3\,\frac{3q^{-2/3}+2q}5,\qquad q=\frac{p\rho_*}c .
+\end{equation}
+The right side has its only minimum at $q=1$, with the value $\kappa_3$. This proves the convergence of the energies. It also shows that $q=1$ along every subsequence, that is, $p=c/\rho_*<1$, and the last claim follows from (G3).
+\end{proof}
+
+This is the balance \eqref{eq:price} of the introduction again. If the ferromagnetic fraction is $p$, then the metal has the density $\rho=(c/p)R^{-3}$, and the energy per hole is smallest exactly if $c/p=\rho_*$. If $\rho_*\le c<1$, then the right side of \eqref{eq:sumofcosts} is smallest at the largest possible value $p=1$. The fully polarized state has this energy: the kinetic energy is $K_3c^{2/3}R^{-2}$ per hole, and the lost exchange energy is $(a/c)R^{-2}$ per hole. This is the remark after Theorem~\ref{thm:strong}.
+
+It remains to prove Theorem~\ref{thm:general}. A state may contain any superposition of spin arrangements, on all scales. In the next sections we resolve it into textures, find out what a texture costs, and show that no texture helps the holes.
+
+\section{Holes as spinless fermions in a spin background}\label{sec:labels}
+
+In this section we make the idea (1) precise. When a hole hops, it moves a spin. This entangles the holes with the spins, and at first sight there is no spin background. But if we cut the lattice into cells and give each cell a direction and a set of flipped spins, then almost all hops leave these labels unchanged. The definitions are those of \cite[Sections 2 to 4]{I}.
+
+\subsection{Hops of a hole}
+A state with $h$ holes is given by an antisymmetric function $f$ on $\Lambda^h$. Its value $f(X)$ at the list $X$ of the positions of the holes is a state of the spins on $\Lambda\setminus X$, with values in an auxiliary space $\cR$ that is needed only for mixed states. As usual, $f$ contains a sign for every hole on one of the two sublattices, so that between parallel spins a hole at the bottom of the band has a constant amplitude. We fix the position $i$ of one hole in the list and write $X=(\hat X;x)$, where $x$ is the site of this hole and $\hat X$ is the list of the others. Then $k=\langle K\rangle=\sum_i\mathcal K_i$ with
+\[
+ \mathcal K_i=\sum_{\hat X}\sum_{\langle x,y\rangle}\norm{f(\hat X;y)-U_{yx}f(\hat X;x)}^2 ,
+\]
+where $U_{yx}$ moves the spin at $y$ to $x$. If $y\in\hat X$, the term is $\norm{f(\hat X;x)}^2$, and similarly if $x\in\hat X$. If all spins are parallel, $U_{yx}$ does nothing, and $\mathcal K_i$ is the kinetic energy of a free particle. In general it is small only if the spin state hardly changes when the hole hops and carries a spin back.
+
+\subsection{Directions and flipped spins}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig3_mechanism.pdf}
+\caption{(a) The labels of two neighboring cells (schematic). Each cell $D$ has a direction $\chi_D$, and some of its spins are flipped (orange). The circle is a hole. The dashed box is enlarged in (b). (b) A hole beside a flipped spin. The hole is on one of the two sides. Its amplitudes on the two sides have the mean $m$ and the difference $d$. Section~\ref{sec:flips} shows what they cost. (c) The side $l$ of the cells lies between $R^{2/5}$ and $R^{1/2}$, if the holes have a distance of order $R$, see \eqref{eq:window}. A typical cell contains no hole.}
+\label{fig:cells}
+\end{figure}
+The torus is divided into boxes $D$, the \emph{cells}, with sides between $l$ and $2l$, by a partition of each coordinate circle into intervals. We assume $L\ge Cl$ whenever cells are used, and we average over the translations of the partition.
+
+A \emph{label} $\omega=(\chi_D,B_D)_D$ consists of unit vectors $\chi_D\in\C^2$ modulo phases and sets $B_D\subset D$. The vector $\chi_D$ is the direction of the spins in $D$, and $B_D$ is the set of the spins that are flipped with respect to it, see Figure~\ref{fig:cells}(a). We need the flipped spins because the total spin of a cell need not be maximal. More precisely, for a set $A$ of $n$ spins and $\abs B=\nu\le\frac n2$ let $\chi_B$ be the product vector with $\chi^\perp$, a unit vector orthogonal to $\chi$, at the sites of $B$ and $\chi$ elsewhere. This vector has no definite total spin. Let $j=\frac n2-\nu$, let $P_j$ be the projection onto total spin $j$, and
+\[
+ b_{\chi,B}=(2j+1)^{1/2}P_j\chi_B .
+\]
+For $B=\varnothing$ these are the coherent states of the total spin $\frac n2$, up to a factor. With the projection $P_j$ the vectors $b_{\chi,B}$ resolve the identity: the sum of $\kb{b_{\chi,B}}$ over all $B$, integrated over all directions $\chi$, is $1$ \cite[Lemma 3.1]{I}. Every state can be expanded in them. We put
+\[
+ f_\omega(X)=\Big\langle\bigotimes_Db_{\chi_D,B_D},f(X)\Big\rangle\in\cR
+\]
+if $B_D\subset D\setminus X$ and $\abs{B_D}\le\frac12\abs{D\setminus X}$ for all $D$, and $f_\omega(X)=0$ otherwise. We write $\int\dd\omega$ for the sum over all $B_D$ and the integral over all $\chi_D$, with the invariant probability measure on the directions. Then $\int\norm{f_\omega(X)}^2\dd\omega=\norm{f(X)}^2$.
+
+For a given label only the positions of the holes are left. The function $f_\omega$ is antisymmetric and has its values in the fixed space $\cR$. This is the point of the construction: \emph{for each label, $f_\omega$ is a wave function of spinless fermions.} In particular, its one-particle density matrix is at most $\norm{f_\omega}^2$, and there is no factor for the two directions of a spin. This is the main place where the Pauli principle enters.
+
+\subsection{Hops inside a cell}\label{sec:incell}
+If a hole hops inside a cell from $x$ to $y$, then the spin at $y$ moves to $x$. The operator $U_{yx}$ only renames a site, and $P_j$ commutes with permutations of the sites. Therefore the direction does not change, and the set $B$ stays as it is if $y\notin B$, and becomes $B-y+x$ if $y\in B$. We write $B+y$ and $B-y$ for $B\cup\{y\}$ and $B\setminus\{y\}$. For fixed $\hat X$ and fixed labels of the other cells, the contribution of the bonds inside $D$ to $\mathcal K_i$ is \emph{exactly}
+\begin{equation}\label{eq:incell}
+ \int\sum_{\langle x,y\rangle\subset D}\Big[\sum_{B\not\ni x,y}\norm{f_B(y)-f_B(x)}^2+\sum_{B\not\ni x,y}\norm{f_{B+y}(x)-f_{B+x}(y)}^2\Big]\dd\chi_D ,
+\end{equation}
+where $f_B(x)$ stands for $f_\omega(\hat X;x)$, see the proof of \cite[Proposition 4.2]{I}. The first sum contains the hops on \emph{free} bonds, that is, on bonds with no flipped spin at their ends. In the second sum the hole changes places with a flipped spin. This sum, which was not used in \cite{I}, contains the cost of a turning background.
+
+\subsection{Hops between two cells}\label{sec:between}
+A hop across the wall between two cells $D,D'$ takes a spin from one cell to the other. This is nearly a free hop if the two directions nearly agree and few spins are flipped. The amplitude then gets the phase of $\ip{\chi_D}{\chi_{D'}}$, and these phases are the Berry connection of the texture. For our lower bound it is enough to keep such hops with a small weight, see Step 2 in Section~\ref{sec:proof}. All other bonds between two cells are dropped. There the two directions differ too much, or flipped spins or another hole are in the way. In return, a hole beside such a bond has an additional energy of about $l^{-2}$, up to powers of $\log l$. The reason is that the motion of the hole in its neighborhood exchanges the spins there, and this costs energy if they are not nearly parallel. Two holes in a region of side $l$ also cost an energy of this order \cite[Lemma 2.2]{I}. Appendix~\ref{sec:walls} has the details.
+
+\section{The cost of a turning background}\label{sec:flips}
+
+If neighboring cells have different directions, then the state must contain flipped spins next to the holes, as we shall see in Section~\ref{sec:angle}. We show here what these cost. Next to a flipped spin the hole has two amplitudes, one on each side of the spin. We call their mean $m$ and their difference $d$, see Figure~\ref{fig:cells}(b). The hole cannot cross the flipped spin freely, so a difference $d$ costs energy, and Lemma~\ref{lem:dipole} gives the lowest value. On the other hand, the hole can change its place with the flipped spin, and then the mean values at neighboring sites are compared. Both effects together give the gradient energy of $m$ with the factor $\alpha_3$ from \eqref{eq:alpha}. In Section~\ref{sec:angle} we shall see that this is at least the gradient energy of the texture.
+
+\subsection{The energy of a dipole}
+Let $g$ be the Green function of $\Z^3$, that is, $\sum_{a=1}^3\big(2g(x)-g(x+e_a)-g(x-e_a)\big)=\delta_{x,0}$ and $g\to0$ at infinity, let $\gamma=g(0)-g(2e_1)$ and $\kappa_0=\frac{1-\gamma}{2\gamma}$.
+The next lemma treats a hole that cannot enter the site $0$, because a flipped spin sits there.
+
+\begin{lemma}\label{lem:dipole}
+For functions $u$ on $\Z^3\setminus\{0\}$ with finite support
+\[
+ \sum_{\langle x,y\rangle,\ x,y\ne0}\norm{u(x)-u(y)}^2\ge\kappa_0\sum_{a=1}^3\norm{u(e_a)-u(-e_a)}^2 .
+\]
+\end{lemma}
+\begin{proof}
+The left side is invariant under the three reflections. We decompose $u$ into its eight parts that are even or odd under each of them. They are orthogonal for the left side, and $u(e_a)-u(-e_a)$ depends only on the part that is odd in $x_a$ and even in the other two coordinates. Hence we may assume that $u$ is of this type for one $a$. Then $u(\pm e_b)=0$ for $b\ne a$ and $u(\pm e_a)=\pm\frac12v$. We put $u(0)=0$. The full energy of $u$ on $\Z^3$ is then the left side plus $\frac12\norm v^2$. The function $\varphi=g(\cdot-e_a)-g(\cdot+e_a)$ has the energy $2(g(0)-g(2e_a))=2\gamma$, and $v$ is the inner product of the gradients of $\varphi$ and $u$. By the Cauchy--Schwarz inequality the full energy is at least $\norm v^2/(2\gamma)$, and $\frac1{2\gamma}-\frac12=\kappa_0$.
+\end{proof}
+
+This is the energy of a dipole in a lattice with one site removed.
+
+\begin{lemma}\label{lem:gamma}
+$\gamma<0.2099$, and so $\alpha_3=\frac{1-\gamma}{1+\gamma}>0.653$.
+\end{lemma}
+
+The proof is a short calculation with closed walks on $\Z^3$, see Appendix~\ref{app:dipole}.
+
+We now apply Lemma~\ref{lem:dipole} near a flipped spin. Let $b\ge1$ be an integer. For given $\omega$ and $\hat X$ we call a site $y$ of a cell $D$ \emph{isolated from} a set $B\subset D$, if the sites of $B\setminus\{y\}$, the holes in $\hat X$ and the complement of $D$ have a distance larger than $2b$ from $y$. Let $Q(y)$ be the cube of radius $b$ around $y$. For isolated sites $y\in B$ of the same $B$ these cubes are disjoint.
+
+The function $f_\omega(\hat X;\cdot)$ is zero at the flipped sites, because a flipped spin and the hole cannot be at the same place. Near an isolated flipped site this is a gap in a smooth function. The map $M$ in the next lemma closes it.
+
+\begin{lemma}\label{lem:isolated}
+Let $0<\delta<\frac18$ and $b\ge C\delta^{-1}$. For fixed $\omega$ and $\hat X$ let $u(x)=f_\omega(\hat X;x)$. Let $Mu$ be the function that is equal to the discrete harmonic extension of $u|_{\partial Q(y)}$ in every cube $Q(y)$ with $y\in B$ isolated from $B$, also at $y$, and equal to $u$ elsewhere. Then
+\[
+ \sum_{\rm free}\norm{\nabla u}^2\ge(1-\delta)\sum_{{\rm free}^*}\norm{\nabla Mu}^2+(1-\delta)\kappa_0\sum_{y}\sum_a\norm{u(y+e_a)-u(y-e_a)}^2 .
+\]
+Here $\sum_{\rm free}$ runs over the free bonds inside the cells, ${\rm free}^*$ contains in addition the bonds at the isolated sites $y$, and the last sum runs over the isolated $y\in B$ in all cells. Moreover, for these $y$
+\begin{equation}\label{eq:Mdiff}
+ \sum_{Q(y)}\norm{Mu-u}^2\le Cb^{-3}\sum_{Q(y)}\norm{u}^2+Cb^2\sum_{{\rm free\ in\ }Q(y)}\norm{\nabla u}^2 .
+\end{equation}
+\end{lemma}
+
+The first sum on the right is the kinetic energy of the smooth function $Mu$, now with all bonds, and the second one is the energy of the dipoles. The proof is in Appendix~\ref{app:dipole}. The main point is that $Mu$ and the rest are orthogonal with respect to the energy, up to the six bonds at $y$.
+
+\subsection{Hops onto flipped spins}
+Fix $\hat X$, the direction $\chi=\chi_D$ of a cell, the labels of the other cells, and a set $B\subset D$. For $y\notin B$ that is isolated from $B$ and a direction $e_a$ let
+\begin{equation}\label{eq:m}
+ m^a_B(y)=\tfrac12\big(f_{B+y}(y+e_a)+f_{B+y}(y-e_a)\big),\qquad d^a_B(y)=f_{B+y}(y+e_a)-f_{B+y}(y-e_a) .
+\end{equation}
+These are the mean value and the difference of the amplitudes on the two sides of a flipped spin at $y$. If $y$ and $y'=y+e_a$ are both outside $B$ and isolated from $B$, the hop between $y$ and $y'$ in the second sum of \eqref{eq:incell} is
+\[
+ \norm{f_{B+y'}(y)-f_{B+y}(y')}^2=\big\lVert m^a_B(y')-m^a_B(y)-\tfrac12\big(d^a_B(y)+d^a_B(y')\big)\big\rVert^2 .
+\]
+A change of $m$ from $y$ to $y'$ can therefore be compensated by the differences $d$, but these cost the energy in Lemma~\ref{lem:isolated}. This is like two springs in series. For $u,v$ in a Hilbert space, $\kappa_0\norm v^2+\norm{u-v}^2\ge\frac{\kappa_0}{1+\kappa_0}\norm u^2$, and
+\[
+ \frac{\kappa_0}{1+\kappa_0}=\frac{1-\gamma}{1+\gamma}=\alpha_3 .
+\]
+We use this with $v=\frac12(d^a_B(y)+d^a_B(y'))$, so that $\norm v^2\le\frac12\norm{d^a_B(y)}^2+\frac12\norm{d^a_B(y')}^2$. Every $y$ belongs to two bonds in the direction $e_a$. Therefore the last term of Lemma~\ref{lem:isolated}, for the sets $B+y$, and the second sum in \eqref{eq:incell} give together at least $(1-\delta)\alpha_3$ times
+\begin{equation}\label{eq:gradm}
+ G_D=\int\sum_{B\subset D}\sum_a\sum_y\norm{m^a_B(y+e_a)-m^a_B(y)}^2\dd\chi_D ,
+\end{equation}
+where the last sum runs over the $y$ such that $y$ and $y+e_a$ do not belong to $B$ and are isolated from $B$. We have proved the following.
+
+\begin{proposition}\label{prop:excess}
+Let $0<\delta<\frac18$ and $b\ge C\delta^{-1}$. For every $i$ the part of $\mathcal K_i$ from the bonds inside the cells is at least
+\[
+ (1-\delta)\sum_{\hat X}\int\sum_{{\rm free}^*}\norm{\nabla Mf_\omega(\hat X;\cdot)}^2\dd\omega+(1-\delta)\alpha_3\,G ,
+\]
+where $G$, which depends on $i$, is the sum of $G_D$ over $\hat X$, over the cells and over the labels of the other cells. \qed
+\end{proposition}
+
+If the spins could not react to the hole, we would have $d=0$, and the factor $\alpha_3$ would be $1$.
+
+\section{No texture beats the free Fermi gas}\label{sec:pair}
+
+In this section we prove Theorem~\ref{thm:texture}. The section does not use the previous ones. Spinless fermions fill the orbitals $\chi f$ of a texture $\chi$, and we ask whether their energy, minus $\mu$ times their number, can be lower than for a free gas in the same volume.
+
+If $\chi$ is constant, the momentum $p$ is a good quantum number. The orbitals with $p^2<\mu$ are filled, the others are empty, and nothing can be gained. A texture mixes the momentum $p$ with other momenta $p'=p+K$, and the strength of this is given by the Fourier component of the texture at $K$. We bound the energy from below by a sum over all pairs $(p,p')$, and then show that for every $K$ the sum over the pairs with $p'-p=K$ is not negative.
+
+For the lattice we need the same theorem with another kinetic energy $w(p)$ in place of $p^2$ (Appendix~\ref{sec:limitproof}). We therefore prove it in a general form. The reader may always think of the case $w(p)=\abs p^2$ and $q(p)=p$ in the space $\R^3$.
+
+\subsection{Facts about the filled orbitals}\label{sec:facts}
+Let $X$ be $\R^d$ or $\Z^d$, and let $\cM$ be $\R^d$ or $(-\pi,\pi]^d$, respectively, with the measure $\dd p/(2\pi)^d$. We write $\int\dd p$ for the integral with this measure. Let $q:\cM\to\cH$ be a continuous map to a Hilbert space such that
+\begin{equation}\label{eq:qw}
+ q(0)=0,\qquad\norm{q(p)-q(p')}^2=w(p-p'),\qquad w(p)=\norm{q(p)}^2\le C(1+\abs p^2),
+\end{equation}
+where $p-p'$ is taken modulo $2\pi$ in the lattice case. Thus $w$ is the square of a distance. For $q(p)=p$ it is $\abs p^2$, and on the lattice it comes from differences over long distances, see Lemma~\ref{lem:identity}.
+
+Let $P(x)$, $x\in X$, be measurable with values in the orthogonal projections of rank at most one in $\C^m$, and
+\[
+ \vol(P):=\int_X\tr P(x)\dd x<\infty .
+\]
+For a texture $\chi$ on $\Omega$ this is $P(x)=\kb{\chi(x)}$, and $\vol(P)=\abs\Omega$. We also write $P$ for the multiplication operator on $L^2(X;\C^m)$. Let $\Gamma\le P$ be a projection of finite rank whose range consists of functions with a rapidly decreasing Fourier transform. This is the projection onto the filled orbitals. The kernels of $P$ and $\Gamma$ in momentum space are the matrices
+\[
+ P(p,p')=\hat P(p-p')=\int_X e^{-i(p-p')\cdot x}P(x)\dd x,\qquad\Gamma(p,p')=\sum_j\hat\psi_j(p)\hat\psi_j(p')^* ,
+\]
+with an orthonormal basis $\psi_j$ of the range of $\Gamma$. For two self-adjoint operators $S,T$ with such kernels we write
+\[
+ S\cdot T=S\cdot T\,(p,p')=\re\tr S(p,p')T(p',p),\qquad\abs S^2=S\cdot S .
+\]
+This is the real inner product of the matrices $S(p,p')$ and $T(p,p')$, and it is symmetric in $p,p'$. In particular, $\abs P^2=\tr\abs{\hat P(p-p')}^2$ depends only on $p-p'$, and $\abs{\Gamma\cdot P}\le\abs\Gamma\,\abs P$.
+
+\begin{lemma}\label{lem:facts}
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item For every $p$,
+\[
+ \tr\Gamma(p,p)=\int\abs\Gamma^2\dd p'=\int\Gamma\cdot P\dd p'\qquad\text{and}\qquad\int\abs P^2\dd p'=\vol(P) .
+\]
+\item For every measurable map $\Phi$ from $\cM$ to a separable Hilbert space with $\norm{\Phi(p)}\le C(1+\abs p)$,
+\[
+ \iint\re\ip{\Phi(p)}{\Phi(p')}\,\big(\Gamma\cdot P-\abs\Gamma^2\big)\dd p\dd p'\ge0 .
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) follows from $\Gamma=\Gamma\Gamma$, $\Gamma=\Gamma P$ and $P=PP$, and since $\tr P(p,p)=\vol(P)$ for all $p$. For (b) let first $\Phi=f$ be a real function. Then the double integral is $\Tr f\Gamma f(P-\Gamma)$, where $f$ is the operator of multiplication by $f(p)$. This is the trace of $(P-\Gamma)^{1/2}f\Gamma f(P-\Gamma)^{1/2}\ge0$. In general we add these inequalities for the real and the imaginary parts of the coordinates of $\Phi$ in an orthonormal basis.
+\end{proof}
+
+Part (a) uses that $\Gamma$ is a projection and lies below $P$. Part (b) uses that the filled orbitals and the empty ones, $P-\Gamma$, are both described by positive operators. The proof uses nothing else about the filled orbitals. The map $\Phi$ is at our disposal, like a trial function.
+
+\subsection{A bound that is a sum over pairs}
+For $0\le\theta<1$ and $\mu>0$ let
+\begin{equation}\label{eq:R}
+ \cQ_\theta(\Gamma)=\frac12\iint\big[w(p)+w(p')-\theta\,w(p-p')\big]\,\Gamma\cdot P\dd p\dd p' .
+\end{equation}
+The next lemma gives its meaning: it is the kinetic energy of the filled orbitals minus the fraction $\theta$ of its part $\sum_j\int W\abs{f_j}^2$, which comes from the gradient of the texture.
+
+\begin{lemma}\label{lem:continuum}
+Let $X=\R^d$, $q(p)=p$, let $\Omega$ be open, $\chi$ as in Theorem~\ref{thm:texture}, $P=\one_\Omega\kb\chi$, and let the range of $\Gamma$ consist of functions $\psi=\chi f$ with $f\in C_c^\infty(\Omega)$. Then
+\[
+ \cQ_\theta(\Gamma)=\sum_j\int_\Omega\big(\abs{(\nabla+iA)f_j}^2+(1-\theta)W\abs{f_j}^2\big)\dd x,\qquad\psi_j=\chi f_j .
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:facts}(a) the first two terms of \eqref{eq:R} give $\Tr p^2\Gamma=\sum\int\abs{\nabla\psi_j}^2$, and $\abs{\nabla(\chi f)}^2=\abs{(\nabla+iA)f}^2+W\abs f^2$. Since $\abs{p-p'}^2=p^2+p'^2-2p\cdot p'$, the last term gives $-\theta$ times
+\[
+ \Tr p^2\Gamma-\sum_a\Tr\Gamma p_aPp_a=\sum_j\int\Big(\abs{\nabla\psi_j}^2-\sum_a\abs{P\partial_a\psi_j}^2\Big)\dd x ,
+\]
+and $(1-P)\partial_a(\chi f)=f(1-P)\partial_a\chi$, so the integrand is $W\abs{f_j}^2$.
+\end{proof}
+
+We now use the map $\Phi$ of Lemma~\ref{lem:facts}(b). Every choice for which the function $\cU$ in \eqref{eq:U} is not negative gives a lower bound for the energy. The choice in Section~\ref{sec:certificate} makes it strong enough. Let $\Phi:\cM\to\cH'$ be a measurable map to a separable Hilbert space with at most linear growth. We write $e(p)=w(p)-\mu$ for the energy above the Fermi level, and assume that $e_-$ is integrable. For a pair $(p,p')$ we write $e=e(p)$, $e'=e(p')$ and
+\begin{equation}\label{eq:U}
+ \cU=\abs e+\abs{e'}-\norm{\Phi(p)-\Phi(p')}^2,\qquad \cV=e+e'-\theta\,w(p-p') .
+\end{equation}
+Let
+\begin{equation}\label{eq:J}
+ \Xi(K)=\frac12\int\beta(p,p+K)\dd p,\qquad\beta(p,p')=e_-+e'_--\frac{(\cU-\cV)^2}{4\cU} ,
+\end{equation}
+where the last term is zero if $\cU=\cV=0$, and $\beta=-\infty$ if $\cU=0$ and $\cV\ne0$. In our applications the pairs with $\cU=0$ have measure zero for every $K\ne0$. The \emph{pair function} $\Xi$ does not depend on the texture.
+
+\begin{theorem}\label{thm:pair}
+Assume that $\cU\ge0$ everywhere. Since $\beta\le e_-+e'_-$, the integral $\Xi(K)\in[-\infty,\infty)$ is well defined. We use $0\cdot(-\infty)=0$. For all $P$ and $\Gamma$ as above
+\[
+ \cQ_\theta(\Gamma)-\mu\Tr\Gamma+\vol(P)\int e(p)_-\dd p\ \ge\ \int\tr\abs{\hat P(K)}^2\Xi(K)\dd K .
+\]
+In particular, if $\Xi(K)\ge0$ for all $K$, then $\cQ_\theta(\Gamma)-\mu\Tr\Gamma\ge-\vol(P)\int(w(p)-\mu)_-\dd p$.
+\end{theorem}
+The left side is the energy above the value of the free gas. The right side is a sum over $K$ of the Fourier weight of the texture at $K$, times one function that is the same for all textures.
+\begin{proof}
+Let $u(p)=\abs{e(p)}-\norm{\Phi(p)}^2$. By Lemma~\ref{lem:facts}(a) the integral of $(u(p)+u(p'))(\abs\Gamma^2-\Gamma\cdot P)$ over all pairs is zero, and by (b) the integral of $2\re\ip{\Phi(p)}{\Phi(p')}(\abs\Gamma^2-\Gamma\cdot P)$ is at most zero. The sum of the two weights is $\cU$. Using (a) also for the other terms, the left side of the claim is
+\[
+ \frac12\iint\big[\cV\,\Gamma\cdot P+(e_-+e'_-)\abs P^2\big]\dd p\dd p'\ \ge\ \frac12\iint\big[\cV\,\Gamma\cdot P+\cU(\abs\Gamma^2-\Gamma\cdot P)+(e_-+e'_-)\abs P^2\big]\dd p\dd p' .
+\]
+We now estimate the bracket for every pair. If $\abs P\ne0$ let $g=\Gamma\cdot P/\abs P^2$. Then $\abs\Gamma^2\ge g^2\abs P^2$, and the bracket is at least $\abs P^2$ times
+\begin{equation}\label{eq:square}
+ \cU g^2-(\cU-\cV)g+e_-+e'_-\ \ge\ \beta(p,p') .
+\end{equation}
+If $\abs P=0$, then $\Gamma\cdot P=0$ and the bracket is not negative. The positive part of $\abs P^2\beta$ is at most $\abs P^2(e_-+e'_-)$, whose integral over all pairs is $2\vol(P)\int e_-\dd p$. Hence we may integrate $\abs P^2\beta$ first over $p$ at fixed $K=p'-p$. Since $\abs P^2$ depends only on $K$, the claim follows.
+\end{proof}
+
+One can read the number $g$ in \eqref{eq:square} as an occupation number that belongs to the pair. For $p=p'$ the left side is $2\abs e(1-g)^2$ inside the Fermi surface and $2\abs e\,g^2$ outside it. It is zero if the orbitals inside are filled and those outside are empty.
+
+The map $\Phi$ is needed for two reasons. For $\Phi=0$ the pairs far outside the Fermi ball would give $\Xi(K)=-\infty$, and for small $K$ the contribution of the pairs near the Fermi ball would be positive only for $\theta<\frac13$, but we need $\theta>1-\alpha_3=0.3469$, and take $0.347$. The details are in Remark~\ref{rem:map}.
+
+\subsection{The pair function in three dimensions}\label{sec:certificate}
+Let $d=3$, $q(p)=p$, $\mu=1$, $\theta=0.347$ and
+\begin{equation}\label{eq:Phi}
+ \Phi_0(p)=\xi(\abs p)\frac p{\abs p},\qquad
+ \xi(r)=\begin{cases}\big(\theta(r^2-1)\big)^{1/2}\Big(1+\dfrac1{2r^2}-\dfrac{0.5355}{r^4}\Big),&r\ge1,\\[1.5ex]-0.195\,r\,(1-r^2)^{1/2},&r\le1 ,\end{cases}
+\end{equation}
+and $\Phi_0(0)=0$. The numbers $0.5355$ and $-0.195$ are one choice for which Proposition~\ref{prop:certificate} holds. Let $\cU_0,\Xi_0$ be the functions \eqref{eq:U}, \eqref{eq:J} for this map, and let
+\[
+ \overline\Xi(K)=\frac{\Xi_0(K)}{\frac12\rho_0K^2},\qquad\rho_0=\frac1{6\pi^2} .
+\]
+Here $\rho_0$ is the density of the filled ball.
+
+\begin{lemma}\label{lem:Upos}
+$\cU_0(p,p')\ge0.134\,(\abs e+\abs{e'})$ for all $p,p'$.
+\end{lemma}
+\begin{proof}
+We have $\abs{\Phi_0(p)-\Phi_0(p')}^2\le2\xi(\abs p)^2+2\xi(\abs{p'})^2$. For $r\ge1$ the maximum of $2\theta(1+\frac12s-0.5355s^2)^2$ over $s=r^{-2}\in[0,1]$ is attained at $s=1/2.142$ and is less than $0.866$. For $r\le1$ we have $2\xi(r)^2\le0.0761(1-r^2)$.
+\end{proof}
+
+\begin{proposition}\label{prop:certificate}
+There is $h_0>0$ such that $\overline\Xi(K)\ge h_0\min(1,\abs K^{-2})$ for all $K\ne0$.
+\end{proposition}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig4_pair.pdf}
+\caption{The pair function is positive. Blue: the function $\overline\Xi(K)\max(1,\frac14\abs K^2)$, calculated numerically. The curve only illustrates the result. Green: the lower bound $0.005$, which is proved with interval arithmetic for all $K\ne0$. At $\abs K=2$ the two Fermi balls $\abs p\le1$ and $\abs{p+K}\le1$ touch.}
+\label{fig:pair}
+\end{figure}
+
+This is the only step of the paper that uses a computer, apart from a finite sum of rational numbers in the proof of Lemma~\ref{lem:gamma}. Theorems~\ref{thm:infinite} and \ref{thm:strong} also depend on it, through Proposition~\ref{prop:bounded}. The function $\overline\Xi$ is an explicit integral over two variables, and it depends only on the number $\abs K$. A program calculates a lower bound for it with interval arithmetic, that is, with rigorous bounds for all rounding errors, for all $\abs K$ in a finite number of short intervals that cover $(0,\infty)$. Figure~\ref{fig:pair} shows the function and the bound. The smallest values are near $\abs K=1.8$, a little below the diameter of the Fermi ball. The proof with all estimates is in Appendix~\ref{sec:interval}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:texture}]
+Let $\alpha\ge0.653$. The left side increases if $\alpha$ is replaced by $1-\theta=0.653$. By the variational principle it is then the supremum of $\mu\Tr\Gamma-\cQ_\theta(\Gamma)$ over the projections $\Gamma$ as in Lemma~\ref{lem:continuum}. By scaling we may assume $\mu=1$. The functions $\psi_j$ are smooth with compact support. Now Theorem~\ref{thm:pair}, Lemma~\ref{lem:Upos} and Proposition~\ref{prop:certificate} give the claim, since $\vol(P)=\abs\Omega$ and $\int(p^2-1)_-\dd p=L_{1,3}$.
+\end{proof}
+
+
+\section{The angle between neighboring cells}\label{sec:angle}
+
+Proposition~\ref{prop:excess} contains the energy $G$ of the amplitudes $m_B$ of the flipped spins. In this section we connect it with the texture, that is, with the angles between the directions $\chi_D$ of neighboring cells. For two directions $\chi,\chi'$ let $\phi=\phi(\chi,\chi')\in[0,\pi]$ be the angle between the directions $\boldsymbol n$ and $\boldsymbol n'$ of the spins. Then
+\begin{equation}\label{eq:angle}
+ \abs{\ip\chi{\chi'}}=\cos\tfrac\phi2,\qquad\abs{\ip{\chi^\perp}{\chi'}}=\sin\tfrac\phi2 .
+\end{equation}
+We explain the three steps, first for a line on which no flipped spin interrupts the argument. The complete proof is in Appendix~\ref{app:angle}.
+
+\subsection{Two neighboring spins without a singlet}
+Let $D,D'$ be neighboring cells and $\phi=\phi(\chi_D,\chi_{D'})$. Let $B=B_D$ and $B'=B_{D'}$. We write $f_{B,B'}$ for $f_\omega$. Take a spin at $s$ in $D$ and a spin at $s'$ in $D'$, both close to the wall and to the hole. If they formed a singlet, this would cost kinetic energy, because the hole can walk around them and exchange them. The state therefore has almost no singlet at $s$ and $s'$. But two spins that point exactly in the directions $\chi_D$ and $\chi_{D'}$ have the singlet amplitude $\frac1{\sqrt2}\sin\frac\phi2$. This has to be compensated by the amplitudes for a flipped spin at $s$ or at $s'$.
+
+\begin{lemma}\label{lem:singlet}
+Let $z,s,s'$ be different sites with $s\in D$, $s'\in D'$, $z\in D\cup D'$, and assume that there is no hole of $\hat X$ in $D\cup D'$. There are complex numbers $\tau_0,\tau_1,\tau_2$ of absolute value one, depending on $\chi_D$ and $\chi_{D'}$, such that for $s\notin B$, $s'\notin B'$, $\abs B\le\frac18\abs D$, $\abs{B'}\le\frac18\abs{D'}$
+\[
+ \sin\tfrac\phi2\,\tau_0f_{B,B'}(z)+\cos\tfrac\phi2\,\big(\tau_1f_{B+s,B'}(z)+\tau_2f_{B,B'+s'}(z)\big)=r_{B,B'}(z) ,
+\]
+and for every $0<\varkappa\le1$ the integral of $\one(\sin\frac\phi2\le\varkappa)\norm{r_{B,B'}(z)}^2$ over $\chi_D,\chi_{D'}$, summed over $B,B'$, is at most
+\begin{equation}\label{eq:rest}
+ C\,\Big\langle f(z),\Big[P_{ss'}+(\varkappa^2+l^{-3})\,l^{-3}\sum_{r}\big(P_{sr}+P_{s'r}\big)+l^{-3}\Big]f(z)\Big\rangle .
+\end{equation}
+Here $r$ runs over the sites of $D\cup D'$, with $P_{rr}=0$, $f(z)=f(\hat X;z)$, and the other cells are suppressed.
+\end{lemma}
+
+The first term in the bracket is the singlet that we want to exclude. The last term, $l^{-3}$, is the uncertainty of the direction of a cell with about $l^3$ spins. It is the reason for the condition $R^{2/5}\ll l$ in \eqref{eq:window}. The number $\varkappa$ is small, see \eqref{eq:parameters}. Hence, up to small errors,
+\begin{equation}\label{eq:jumpidea}
+ \sin\tfrac\phi2\,\norm{f_{B,B'}}\le\norm{f_{B+s,B'}}+\norm{f_{B,B'+s'}} .
+\end{equation}
+A turn between the cells is only possible if there are flipped spins at the wall.
+
+\subsection{The mean value over a cell is zero}
+On the other hand, the amplitude for a flipped spin cannot have the same value everywhere in a cell. If all spins of a cell are tilted by the same small angle, this is a new direction and not a flipped spin.
+
+\begin{lemma}\label{lem:zeromean}
+Assume that there is no hole of $\hat X$ in $D$. For all $x\in D\setminus B$ and all $B$ with $\abs B<\frac12\abs{D\setminus\{x\}}$
+\[
+ \sum_{s\in D\setminus B,\,s\ne x}f_{B+s}(x)=0 .
+\]
+\end{lemma}
+\begin{proof}
+Let $A=D\setminus\{x\}$ and $j=\frac12\abs A-\abs B$. Let $\Sb^-_A$ be the sum over the sites of $A$ of the operators that take $\chi$ to $\chi^\perp$ and $\chi^\perp$ to zero. The sum of $P_{j-1}\chi_{B+s}$ over $s$ is $P_{j-1}\Sb^-_A\chi_B=\Sb_A^-P_{j-1}\chi_B$. This is zero, because $\chi_B$ has the weight $j$. The factor $(2j-1)^{1/2}$ is the same for all $s$. If $2j=1$, all terms are zero by definition.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig3_hat.pdf}
+\caption{The step at a wall and the hat function (schematic), for a background that turns by the same small angle at every wall. (a) The arrows show the directions of the cells, with a turn that is much larger than in the proof. The amplitude $m$ of a flipped spin has the mean value zero in every cell, up to small errors, and at a wall it has a step of the height $\sin\frac\phi2\,\norm f$, with a suitable choice of the phases. Therefore $m$ has to change inside the cells, and this is the cost of the turn. (b) The step at the wall in the middle is the sum of all changes of $m$, each multiplied by the weight $\eta$. The weights of neighboring walls add up to one.}
+\label{fig:hat}
+\end{figure}
+
+\subsection{The sum along a line}
+Now we follow the mean amplitude $m_B(\xi)$ along a line through the cell $D$ in the direction $e_a$, where $\xi=1,\dots,l_1$ is the coordinate and the wall to $D'$ is at the end $\xi=l_1$. Summation by parts gives
+\[
+ m_B(l_1)-\frac1{l_1}\sum_{\xi=1}^{l_1}m_B(\xi)=\sum_{\xi=1}^{l_1-1}\frac\xi{l_1}\big(m_B(\xi+1)-m_B(\xi)\big) .
+\]
+By Lemma~\ref{lem:zeromean} the mean value on the left side vanishes, up to small errors, if we also average over the lines through the cell. In the lemma the hole stays at one place, and in $m_B$ it stands beside the flipped spin. Moving the hole costs little, see Appendix~\ref{app:angle}. Hence the amplitude at the wall is a sum of the changes of $m_B$ along the line, with weights that rise linearly from $0$ to $1$. In $D'$ the same holds with weights that fall from $1$ to $0$. Together the weights are a hat function $\eta(\xi)$, and the sum of its values is $\ell$ up to a bounded error, where $\ell$ is the distance between the middle planes of the two cells, see Figure~\ref{fig:hat}. By \eqref{eq:jumpidea} and the Cauchy--Schwarz inequality
+\begin{equation}\label{eq:hatidea}
+ \sin^2\tfrac\phi2\,\norm{f_{B,B'}}^2\le\Big(\sum_\xi\eta(\xi)\Big)\sum_\xi\eta(\xi)\norm{m(\xi+1)-m(\xi)}^2\approx\ell\,\sum_\xi\eta(\xi)\norm{m(\xi+1)-m(\xi)}^2 ,
+\end{equation}
+where $m$ is $m_B$ in $D$ and $m_{B'}$ in $D'$, the sums run over the bonds of the line inside the two cells, and the right side is averaged over the lines.
+
+There are $\ell$ sites on each line between the two middle planes, and the amplitude $f$ hardly changes there, because the wavelength of a hole, of order $R$, is much larger than a cell. We give each of these sites the energy $\ell^{-2}\sin^2\frac\phi2$. The sum over the $\ell$ sites is then at most the last sum in \eqref{eq:hatidea}. Finally, we sum over all walls. Every cell has two walls in the direction $e_a$, and the two hat functions add up to one on the cell. Every change of $m$ is therefore used with a total weight of at most one, and the constant in the result is one: up to small errors
+\begin{equation}\label{eq:textureinwords}
+ \sum_{\rm walls}\frac{\sin^2\frac\phi2}{\ell^2}\sum_x\norm{f_\omega(x)}^2\le G ,
+\end{equation}
+after integration over the labels, and summed over the places of the other holes. Here the first sum runs over the walls between two cells that are nearly parallel, contain few flipped spins and no other hole. At the other walls the bonds are dropped, see Section~\ref{sec:between}. The second sum runs over the sites between the middle planes of the two cells. Proposition~\ref{prop:texture} is the exact statement. The left side is the lattice form of $\int W\abs f^2$, because $W=\frac14\abs{\nabla\boldsymbol n}^2$, and $\phi/\ell$ takes the place of $\abs{\nabla\boldsymbol n}$. Together with Proposition~\ref{prop:excess} we see that a background that turns slowly from cell to cell costs at least $\alpha_3W$, up to small errors.
+
+In the complete proof two more things are done. The errors in \eqref{eq:jumpidea} are estimated, and other flipped spins that lie on the line are bridged. For this the hole moves around them and carries its own flipped spin along.
+
+\section{The proof of the lower bound in outline}\label{sec:proof}
+
+We now put the pieces together. This section describes the proof of Theorem~\ref{thm:general}. The complete proof is in Appendix~\ref{app:proof}. We write $1/\varepsilon$ for the distance between the holes, and call a site \emph{marked} if a dropped bond ends there. (The exact definition in Appendix~\ref{sec:walls} leaves out the sites beside an isolated flipped spin, which are treated in Section~\ref{sec:flips}.) The main steps are the following inequalities, up to factors close to one and errors that are small compared with $\varepsilon^2h$:
+\[
+ \begin{aligned}
+ \langle K\rangle&\ge\text{free hops}+\text{energy of the flipped spins}+\text{energy at the marked sites}&&\text{(Sections~\ref{sec:labels} and \ref{sec:flips})}\\
+ &\ge\text{free hops}+\text{gradient energy of the texture}+\text{energy at the marked sites}&&\text{(Section~\ref{sec:angle})}\\
+ &\ge\text{a form with differences over long distances}&&\text{(Step 2 below)}\\
+ &\ge\text{energy of the free gas}&&\text{(Section~\ref{sec:pair})} .
+ \end{aligned}
+\]
+
+\emph{Step 1, the labels.} We resolve the state into labels. For each label a hole moves freely inside the cells. Where neighboring cells are nearly parallel, the texture costs at least $\alpha_3$ times its gradient energy. This is \eqref{eq:textureinwords}, after integration over the labels. Between two cells we keep the hops only with a small weight $w_0$, and only if the two cells are nearly parallel, contain few flipped spins and no other hole. Appendix~\ref{sec:walls} has the exact conditions. The other bonds are dropped, which is allowed in a lower bound and loses little, because a marked site costs a hole an energy of about $l^{-2}$.
+
+\emph{Step 2, lines.} The directions of the spins are constant in every cell and jump at the walls. They have no gradient, and we cannot use Theorem~\ref{thm:texture} directly. We replace the gradient by differences over a distance $s$ that is larger than the cells, but still a small fraction of the Fermi wavelength. A hole at the Fermi surface has almost the same energy as before. The new form has two advantages: Theorem~\ref{thm:pair} still applies, because it needs no regularity of $P(x)$, and the form is bounded by a constant times the Fermi energy, so that a small change of the wave function costs little.
+
+We compare the two forms on every line of the lattice. A difference over the distance $s$ is a sum of $s$ differences between neighbors, and the Cauchy--Schwarz inequality gives the constant one, if the direction hardly turns on the way. If the direction makes a strong turn at the distance $r$ from a site, then the hole has an energy of about $r^{-2}$ there, by an inequality of Hardy's type. This turn spoils all differences with $s\ge r$. We therefore take a mean over $n_0$ scales of $s$, each of them twice as large as the one before. Because of the factor $s^{-2}$ in the kinetic energy essentially only one of the spoiled scales counts, and it has only the weight $1/n_0$. The error is therefore about $r^{-2}/n_0$, which is much smaller than the energy $r^{-2}$ of the hole.
+
+A bond with the small weight $w_0$ is like a resistor of the size $1/w_0$ in series with $l$ resistors of the size $1$. Since $w_0l$ is large, it hardly matters. At a dropped bond we cut the wave function to zero, over a distance of order $1/\varepsilon$. This costs an energy of order $\varepsilon$ at the ends of the bond, and the energy $l^{-2}$ at the marked sites is sufficient for it if $l^{-2}\gg\varepsilon$. This is the upper end of the window \eqref{eq:window} for $l$.
+
+\emph{Step 3, the Pauli principle.} We cut the lattice into windows $Q$ whose side is a large multiple of $1/\varepsilon$, so that the cutting costs little. For a given label the holes in a window are spinless fermions, and their one-particle density matrix, divided by the weight of the label, is an operator $\Gamma$ with $0\le\Gamma\le\one_{\Omega\cap Q}\kb\chi$. Here $\chi$ is the texture of the label, and $\Omega$ is the set in Theorem~\ref{thm:general}. The holes outside $\Omega$ are covered by the penalty. Proposition~\ref{prop:bounded} is the lattice version of Theorem~\ref{thm:texture}. It gives, for each label and each window,
+\[
+ \text{energy}-\mu\Tr\Gamma\ \ge\ -(1+\zeta)L_{1,3}\,\mu^{5/2}\abs{\Omega\cap Q} .
+\]
+We sum over the windows and integrate over the labels. Since the weights of the labels sum to one, this is Theorem~\ref{thm:general}.
+
+This outline leaves out some technical points. At an isolated flipped spin the wave function is first replaced by the smooth function $Mf_\omega$ of Lemma~\ref{lem:isolated}. The orbitals contain the complex conjugate vectors $\bar\chi_D$. In Step 2, the texture that is constant in every cell is also compared with one that turns at constant speed. Step 3 is divided into two steps in Appendix~\ref{app:end}.
+
+\section{Discussion}\label{sec:discussion}
+
+Theorem~\ref{thm:strong} confirms, as a leading term, the energy of an old trial state: a polarized gas of holes next to an undoped antiferromagnet. We proved that nothing is gained, to this order, if the spins between the holes turn, react or are entangled. The reason is quantitative. Up to small errors, a turning background costs a hole at least $0.6531\,W$, and by Theorem~\ref{thm:texture} and its lattice version the Berry phase cannot compensate this cost. A random window whose side is a fixed multiple of the distance between the holes shows, with probability $c/\rho_*$, one ferromagnet with a free Fermi sea of holes, and otherwise no hole \cite{IV}.
+
+Because the proof does not give a rate, we cannot say how large $U$ must be. The proof requires extremely small $J/t$: by \eqref{eq:window}, even cells of side $10$ require $R\gg100$, and hence $J/t=R^{-5}\ll10^{-10}$. This is a feature of our method, not a statement about where the asymptotic formulas become accurate. Nor can the proof count the ferromagnetic regions. Their number is invisible to a local observer, and the energies are compared at order $J^{2/5}$ per hole, whereas the energy of the boundaries between large regions should be of lower order.
+
+For the $t$-$J$ model, phase separation at every value of $J/t$ was proposed in \cite{EKL}. Theorem~\ref{thm:strong} concerns the limit $U\to\infty$, where the energy is linear in the doping to leading order. For a fixed repulsion, exact linearity is proved in the later paper \cite{XIII}: for every fixed, sufficiently large $U$ there is a largest density $\delta_U>0$ such that the energy per site of the Hubbard model is exactly linear in the doping on $[0,\delta_U]$, and $U^{3/5}\delta_U\to4^{3/5}\rho_*$ as $U\to\infty$. The proof does not give a value of $U$. For the $t$-$J$ model on the simple cubic lattice the energy is exactly linear from zero doping on for every fixed, sufficiently small $J/t$ \cite{IX}, and for large $J/t$ phase separation is proved in \cite{VIII}.
+
+We conclude with four open questions.
+
+\begin{question}[One region]\label{conj:one}
+Is there, in the limit \eqref{eq:limit}, one connected ferromagnetic region in the ground states that contains all holes but a vanishing fraction?
+\end{question}
+One has to say first what the region is, for example with the numbers of singlets in blocks, as in Section~\ref{sec:main}. A boundary between the two phases should cost an energy proportional to its area, and one large region has the smallest boundary. We therefore expect that the answer is yes. For a fixed number of holes this is proved in the limit $U\to\infty$ \cite{VI}, and a region with many holes is then close to a ball \cite{VII}.
+
+\begin{question}[The best constant for textures]
+What is the smallest $\alpha$ for which Theorem~\ref{thm:texture} holds? Is $\alpha=0$ enough?
+\end{question}
+For $\alpha=0$ this asks whether the Berezin--Li--Yau inequality holds for an arbitrary magnetic field \cite{FH}, because every bounded smooth $A$ is the Berry connection of a vector $\chi$ with six components, with the squares $\frac16\pm\frac1{2n}A_k$ and the phases $e^{\pm inx_k}$ for large $n$. It is known for constant fields \cite{ELV}.
+
+\begin{question}[Ferromagnetism at infinite repulsion]
+At infinite repulsion and low hole density, is there a ground state whose total spin is proportional to the number of sites?
+\end{question}
+This is part of Problem~2 in \cite{LiebReview}. Theorem~\ref{thm:infinite} gives only the leading order of the energy.
+
+\begin{question}[Coulomb forces]
+With a weak long-range Coulomb repulsion the two phases cannot separate completely \cite{EK}. Which pattern of the two phases has the lowest energy at large $U$?
+\end{question}
+The pattern also depends on the boundary energy, which Theorem~\ref{thm:strong} does not give, see \cite{V,VII}.
+
+\appendix
+
+\section{Proof of the lower bound}\label{app:proof}
+
+In this appendix we state the exact form of the steps in Section~\ref{sec:proof}, and prove Theorem~\ref{thm:general} from them. The other appendices contain the proofs of these steps.
+
+\subsection{Parameters}\label{sec:parameters}
+From now on $\theta=0.347$ and $\alpha=1-\theta=0.653<\alpha_3$, see Lemma~\ref{lem:gamma}. We fix the other numbers in the following order. Given $M_0\ge1$ and $0<\zeta<1$ as in Theorem~\ref{thm:general}, we choose $\delta$ small, then the integer $n_0$ and the number $\eta$ of Section~\ref{sec:bounded}, then an integer $b$ large, and finally $\varepsilon$ small. The integer $s_0$ of Section~\ref{sec:bounded} is chosen when $\varepsilon$ and $\mu$ are given, see Section~\ref{app:end}. $C_\delta$ denotes constants that may depend on $M_0$, $\zeta$, $\delta$, $n_0$ and $\eta$, and $C_b$ constants that may also depend on $b$. Let
+\begin{equation}\label{eq:parameters}
+ l=\lceil\varepsilon^{-\lambda}\rceil,\qquad\tfrac25<\lambda<\tfrac12,\qquad\varkappa=(\log l)^{-3},\qquad w_0=\frac{C_0}{\delta^3l},
+\end{equation}
+with $C_0$ from Lemma~\ref{lem:line}. So $l^{-5}\ll\varepsilon^2$ and $l^{-2}\gg\varepsilon$, both by a power of $\varepsilon$, and $\varkappa\to0$ as $\varepsilon\to0$. With $\varepsilon=1/R$ this is \eqref{eq:window}. $C_\varkappa$ denotes a constant $C_b$ times a power of $\varkappa^{-1}$. It is smaller than every positive power of $l$ for small $\varepsilon$.
+
+\subsection{Walls between cells}\label{sec:walls}
+For given $\omega$ and $\hat X$ we say that the wall between two neighboring cells $D,D'$ is \emph{of weak type} if
+\begin{itemize}[leftmargin=1.4em]
+\item no hole of $\hat X$ lies in $D\cup D'$, $\abs{B_D}\le\varkappa^2\abs D$, $\abs{B_{D'}}\le\varkappa^2\abs{D'}$, and $\sin\frac\phi2\le\varkappa$, where $\phi=\phi(\chi_D,\chi_{D'})$ is the angle between the two directions, see \eqref{eq:angle},
+\item at most $\varkappa l^2$ sites of $B_D\cup B_{D'}$ have distance at most $4b+1$ from $D$ and from $D'$.
+\end{itemize}
+The bonds are now divided into three kinds.
+\begin{itemize}[leftmargin=1.4em]
+\item A bond inside a cell is \emph{free} if none of its ends is in $B_D$.
+\item A bond $\langle x,y\rangle$ between $x\in D$ and $y\in D'$ is \emph{weak} if the wall is of weak type, $x\notin B_D$ and $y\notin B_{D'}$.
+\item All other bonds are \emph{dropped}.
+\end{itemize}
+A site $x$ is \emph{marked} if $f_\omega(\hat X;x)\ne0$, and $x$ is an end of a dropped bond whose other end is not a site $y\in B_D$ that is isolated from $B_D$. For wall bonds let $\pi_{xy}$ be the phase of $\ip{\chi_D}{\chi_{D'}}$, for other bonds $\pi_{xy}=1$, and
+\[
+ (\nabla^\omega f_\omega)(x)=f_\omega(\hat X;y)-\pi_{xy}f_\omega(\hat X;x),\qquad y=x+e_a .
+\]
+
+\begin{proposition}\label{prop:walls}
+For small $\varepsilon$ and after averaging over the translations of the partition into cells,
+\begin{gather}
+ \sum_i\sum_{\hat X}\int\sum_{x\ {\rm marked}}\norm{f_\omega(\hat X;x)}^2\dd\omega\le C_\varkappa\big(l^2k+l^{-6}h\big),\label{eq:marks}\\
+ \sum_i\sum_{\hat X}\int\sum_{\rm weak}w_0\norm{\nabla^\omega f_\omega}^2\dd\omega\le2(1+\delta)\,k_{\rm wall}+C\delta k+\delta^4\varepsilon^2h .\label{eq:walls}
+\end{gather}
+Here $k_{\rm wall}$ is the part of $k$ from the wall bonds.
+\end{proposition}
+
+These are the two statements of Section~\ref{sec:between}. The proof is given in Appendix~\ref{app:dipole}. It follows \cite{I}.
+
+We also use that few holes are close to a wall. The sites with distance at most $\delta^3l+1$ from a wall form layers, and on average over the translations of the partition
+\begin{equation}\label{eq:layer}
+ \sum_i\sum_{\hat X}\sum_{x\ \text{in the layers}}\norm{f(\hat X;x)}^2\le C\delta^3h .
+\end{equation}
+From now on we fix one translation for which these three estimates hold without the average. Then the right sides of \eqref{eq:marks} and \eqref{eq:layer} and the last two terms in \eqref{eq:walls} are four times as large, but the factor $2(1+\delta)$ of $k_{\rm wall}$ stays, see the end of Appendix~\ref{app:dipole}.
+
+\subsection{The energy of the texture}
+This is the exact form of \eqref{eq:textureinwords}. Let $D,D'$ be neighbors in the direction $e_a$, and let $\ell$ be the distance between two lattice planes perpendicular to $e_a$ in the middle of $D$ and of $D'$, rounded down in every cell. Hence $\ell\ge l$. For the $x$ behind the first and up to the second of these planes let
+\begin{equation}\label{eq:W}
+ V^a_\omega(x)=\frac1{\ell^2}\sin^2\frac{\phi(\chi_D,\chi_{D'})}2
+\end{equation}
+if the wall is of weak type, and $V^a_\omega(x)=0$ otherwise. So in every column between the planes there are $\ell$ sites, and $V^a_\omega\le\varkappa^2l^{-2}$.
+
+\begin{proposition}\label{prop:texture}
+In the setting of Section~\ref{sec:parameters}, with $G$ from Proposition~\ref{prop:excess},
+\[
+ \sum_i\sum_{\hat X}\int\sum_{x,a}V^a_\omega(x)\norm{f_\omega(\hat X;x)}^2\dd\omega\le(1+C\delta)\sum_iG+C\delta(k+\varepsilon^2h) .
+\]
+\end{proposition}
+
+The proof is in Appendix~\ref{app:angle}.
+
+\subsection{Finite differences}\label{sec:bounded}
+Let $X=\Z^3$ or $X=\Lambda$, let $P(x)$ be projections of rank at most one in $\C^2$, and $A(x)=\alpha+\theta P(x)$. This matrix is $1$ in the direction of the texture and $\alpha$ perpendicular to it. For functions $F$ with values in $\C^2\otimes\cR$, where $\cR$ is a Hilbert space, a direction $e_a$ and an integer $s\ge1$ let $(\Delta_{s,a}F)(x)=F(x+se_a)-F(x)$ and
+\begin{equation}\label{eq:Rs}
+ \cQ_{s,a}[F]=\frac1{2s^2}\sum_x\Big\langle\Delta_{s,a}F(x),\big(A(x)+A(x+se_a)\big)\Delta_{s,a}F(x)\Big\rangle .
+\end{equation}
+We take a mean over many scales of $s$, for the reason explained in Section~\ref{sec:proof}. Let $n_0\ge1$ and $s_0\ge1$ be integers, and let $\varpi$ be the probability measure on the integers in $[s_0,2^{n_0}s_0)$ that gives each of the $n_0$ blocks $[2^ns_0,2^{n+1}s_0)$ the weight $1/n_0$, uniformly distributed over the integers of the block. Let
+\[
+ \bar\cQ[F]=\sum_{a=1}^3\int\cQ_{s,a}[F]\dd\varpi(s)\le12\,s_0^{-2}\norm F^2 .
+\]
+
+\begin{lemma}\label{lem:identity}
+Let $P$ have finite support, let $P(x)F(x)=F(x)$ for all $x\in\Z^3$, let $F=\sum_j\psi_j\otimes r_j$ with orthonormal vectors $r_j$, and $\Gamma=\sum_j\kb{\psi_j}$. Then $\bar\cQ[F]$ is given by the right side of \eqref{eq:R} with
+\[
+ q(p)=\Big(\frac{e^{isp_a}-1}s\Big)_{s,a}\in L^2(\varpi)\otimes\C^3,\qquad w(p)=\sum_a\int\frac{2-2\cos sp_a}{s^2}\dd\varpi(s) .
+\]
+\end{lemma}
+
+The proof is a short calculation, see Appendix~\ref{sec:limitproof}. So Theorem~\ref{thm:pair} applies to $\bar\cQ$ and to projections $\Gamma\le P$ of finite rank, for projections $P(x)$ without any regularity in $x$. The left side of the bound is linear in $\Gamma$, so by the spectral decomposition of $\Gamma$ it extends to all operators $0\le\Gamma\le P$.
+
+\begin{proposition}\label{prop:bounded}
+For every $n_0$, every $\zeta>0$ and every sufficiently small $\eta>0$ there is $\mu_0>0$ such that the following holds for $0<\mu\le\mu_0$, if $2^{n_0}s_0\in[\frac12\eta\mu^{-1/2},\eta\mu^{-1/2}]$. For every finite $\Omega\subset\Z^3$, all $P(x)$ with $P(x)=0$ outside $\Omega$, and every operator $0\le\Gamma\le P$,
+\[
+ \cQ_\theta(\Gamma)-\mu\Tr\Gamma\ge-(1+\zeta)L_{1,3}\,\mu^{5/2}\abs\Omega .
+\]
+\end{proposition}
+The proof is in Appendix~\ref{sec:limitproof}. The idea is that $w(p)$ is close to $p^2$ for $p$ of the order $\mu^{1/2}$ and at least $c\,s_0^{-2}/n_0\gg\mu$ beyond the scale $s_0^{-1}$, and that $\Phi=\sqrt\theta q$ makes $\beta(p,p')=0$ if $p,p'$ are far outside the Fermi surface.
+
+\subsection{Lines with a turning direction}\label{sec:lines}
+The form $\bar\cQ$ is a sum over lines of the lattice, and we work on one line. The next two lemmas, proved in Appendix~\ref{app:lines}, are the exact form of Step 2 in Section~\ref{sec:proof}.
+
+Let $\Gamma_0$ be $\Z$ or a cycle $\Z/L\Z$. On a cycle we regard all functions as functions on $\Z$, and all sums over $n$ run over one period. Let $\tilde\chi(n)\in\C^2$ be unit vectors, and let $\vartheta(n)\in[0,\frac\pi2]$ be given by $\cos\vartheta(n)=\ip{\tilde\chi(n)}{\tilde\chi(n+1)}$. We assume that these inner products are real and nonnegative. Let $h$ be a function with values in $\cR$, and
+\[
+ F=\tilde\chi h,\quad v(n)=F(n+1)-F(n),\quad\tilde P=\kb{\tilde\chi},\quad\tilde A=\alpha+\theta\tilde P,\quad X[h]=\sum_n\ip{v(n)}{\tilde A(n)v(n)} .
+\]
+On a cycle $F$ and $\tilde P$ are periodic. The factors $\tilde\chi$ and $h$ need not be periodic, we only assume
+\begin{equation}\label{eq:quasi}
+ \tilde\chi(n+L)=\bar u\,\tilde\chi(n),\qquad h(n+L)=u\,h(n)
+\end{equation}
+with a phase $u$. This is necessary, because the product of the phases of the inner products of consecutive vectors around a cycle does not depend on the choice of the phases of the vectors, and it need not be $1$. This is a Berry phase. All norms and forms below are the same on every period.
+
+For one direction we write $\cQ_s[F]=\frac1{2s^2}\sum_n\ip{\Delta_sF(n)}{(\tilde A(n)+\tilde A(n+s))\Delta_sF(n)}$.
+
+\begin{lemma}\label{lem:scales}
+Let $0<\delta<\frac18$. There is $C_\delta$ such that the following holds. Assume that for every $n$ either $\vartheta(n)\le\delta$, or $h(n)=h(n+1)=0$, and that $2^{n_0+2}s_0\le L$ if $\Gamma_0$ is a cycle. Then
+\[
+ \int\cQ_s[F]\dd\varpi(s)\le\Big(1+C\delta+\frac{C_\delta}{n_0}\Big)X[h] .
+\]
+\end{lemma}
+
+The bonds of $\Gamma_0$ are now divided into free, weak and dropped bonds. Let $(\nabla g)(n)=g(n+1)-g(n)$.
+
+\begin{lemma}\label{lem:line}
+There is $C_0$ such that the following holds. Let $0<\delta<\frac18$, $l\ge2$, $0<w_0\le1$, $\beta_0>0$, $0<\Lambda_0\le1$ and $\varkappa\le\delta$ with
+\[
+ w_0l\ge\frac{C_0}{\delta^2},\qquad\Lambda_0l^2\le1,\qquad\beta_0\ge\frac{C_0}{\delta^2}\Lambda_0^{1/2} .
+\]
+Assume that different weak bonds have distance at least $l$, that $L\ge4l$ if $\Gamma_0$ is a cycle, that $\vartheta(n)\le2\varkappa/l$ on all bonds that are not dropped, and that $V\ge0$ is a potential with $V\le4\varkappa^2/l^2$ and $V(n+1)\ge\alpha\vartheta(n)^2$ for all bonds that are not dropped. Then for every $g\in\ell^2(\Z;\cR)$, or on a cycle for every $g$ with $g(n+L)=u\,g(n)$, there is $h$ of the same kind, which vanishes at the ends of the dropped bonds, with
+\[
+ X[h]+\Lambda_0\norm{g-h}^2\le(1+C_0\delta)\Big(\sum_{\rm free}\norm{\nabla g}^2+w_0\sum_{\rm weak}\norm{\nabla g}^2+\beta_0\sum_n{}^{'}\norm{g(n)}^2+\sum_nV(n)\norm{g(n)}^2\Big),
+\]
+where $\sum'$ runs over the ends of the dropped bonds.
+\end{lemma}
+
+\subsection{End of the proof}\label{app:end}
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+We may assume $\mu\ge\zeta\varepsilon^2$. For small $\delta$ we take $n_0$ with $C_\delta/n_0\le\delta$ in Lemma~\ref{lem:scales}, then $\eta\le\delta^2$ from Proposition~\ref{prop:bounded} with $\delta$ in place of $\zeta$. Let $\Lambda_0=C'_\delta\varepsilon^2$ with a large constant $C'_\delta$. Then $b$ and the upper bound $\varepsilon_0$ for $\varepsilon$ are chosen as in Section~\ref{sec:parameters}. For given $\varepsilon$ and $\mu$ we take an integer $s_0$ with $2^{n_0}s_0\in[\frac12\eta\mu^{-1/2},\eta\mu^{-1/2}]$. Then $\bar\cQ[F]\le12s_0^{-2}\norm F^2\le C_\delta\varepsilon^2\norm F^2$, and all constants are independent of $s_0$. The number $Q_0$ is chosen after $\delta$, $n_0$ and $\eta$, and before $b$ and $\varepsilon$.
+
+\emph{Step 1, the energy for one label.} We write $k=(1-\delta)k+\delta k$, use Propositions~\ref{prop:excess} and \ref{prop:walls} for the first part, and \eqref{eq:marks} for the second. The energies in Proposition~\ref{prop:excess} and in \eqref{eq:walls} belong to different hops. Then we use Proposition~\ref{prop:texture}. This gives
+\begin{multline}\label{eq:sum}
+ (1+C\delta)k\ge\sum_i\sum_{\hat X}\int\Big[\sum_{{\rm free}^*}\norm{\nabla Mf_\omega}^2+\frac{w_0}2\sum_{\rm weak}\norm{\nabla^\omega f_\omega}^2+\beta_1\sum_{x\ \rm marked}\norm{f_\omega}^2\\
+ +\alpha_3\sum_{x,a}V^a_\omega\norm{f_\omega}^2\Big]\dd\omega-C\delta\varepsilon^2h,\qquad\beta_1=\frac{c_\varkappa\delta}{l^2} .
+\end{multline}
+Here $c_\varkappa=1/C_\varkappa$. We may replace $f_\omega$ by $Mf_\omega$ everywhere in the bracket. In the second and third term they are equal, because the cubes $Q(y)$ contain no end of a weak bond and no marked site. In the last term $V^a_\omega$ takes at most two values on a cube $Q(y)$, on the two sides of a plane. For the part $Q'$ of the cube on one side \eqref{eq:Mdiff} and Poincar\'e's inequality on $Q(y)\setminus\{y\}$ give
+$\sum_{Q'}\norm{Mf_\omega-f_\omega}^2\le Cb^{-2}\sum_{Q'}\norm{f_\omega}^2+C_b\sum_{{\rm free\ in\ }Q(y)}\norm{\nabla f_\omega}^2$. So
+\[
+ \sum_{x,a}V^a_\omega\norm{Mf_\omega}^2\le(1+C\delta)\sum_{x,a}V^a_\omega\norm{f_\omega}^2+C_b\varkappa^2l^{-2}\sum_{\rm free}\norm{\nabla f_\omega}^2 .
+\]
+
+\emph{Step 2, lines.} We fix $i,\hat X,\omega$ and a line in the direction $e_a$. The line is a cycle, and we pass to its covering $\Z$, as in Section~\ref{sec:lines}. Let $u_D$ be phases for the cells on this line such that $\ip{\chi_{D'}u_{D'}}{\chi_Du_D}\ge0$ for consecutive cells. They can be chosen one after the other, with any phase if the inner product is zero, and after one turn around the torus they are multiplied by a constant phase. Hence \eqref{eq:quasi} holds for the functions $\tilde\chi$, $g$ and $h_a$ that follow, and $\tilde\chi g$ and $\tilde\chi h_a$ are functions on the torus. The complex conjugate vectors $\bar\chi_D\bar u_D$ have the same property. For $g(x)=u_DMf_\omega(\hat X;x)$, $x\in D$, the phases $\pi_{xy}$ disappear, that is, $\norm{\nabla^\omega Mf_\omega}=\norm{\nabla g}$. If the wall between consecutive cells $D,D'$ is of weak type, let $\tilde\chi$ be the geodesic with constant speed from $\bar\chi_D\bar u_D$ to $\bar\chi_{D'}\bar u_{D'}$ between the planes in the middle of the cells. If the wall is not of weak type, let $\tilde\chi$ be constant on both sides up to the wall. In this case all bonds of the wall are dropped. The bonds of ${\rm free}^*$ count as free in this step. So $\vartheta=\phi/(2\ell)$ between the planes for a wall of weak type, and $\vartheta=0$ elsewhere, except for wall bonds that are dropped. For small $\varkappa$ we have $\alpha\vartheta^2\le\alpha_3V^a_\omega$, because $\alpha<\alpha_3$. The ends of dropped bonds with $g\ne0$ are marked. By Lemma~\ref{lem:line}, with $\frac12w_0$ in place of $w_0$ and $\beta_0=\frac13\beta_1$, and by Lemma~\ref{lem:scales}, there is a function $h_a$ on the line with
+\[
+ \int\cQ_s[\tilde\chi h_a]\dd\varpi(s)+\Lambda_0\norm{g-h_a}^2\le(1+C\delta)\,[\dots],
+\]
+where $[\dots]$ is the part of the bracket in \eqref{eq:sum} that belongs to this line. The conditions of Lemma~\ref{lem:line} hold for small $\varepsilon$, because $c_\varkappa^{-1}l^2\Lambda_0^{1/2}\le C_\varkappa C_\delta\,\varepsilon^{1-2\lambda}\to0$, and $2^{n_0+2}s_0\le L$ and $4l\le L$ if $C_1$ is large and $\varepsilon$ is small.
+
+Now let $F_\omega(\hat X;x)=\bar\chi_Df_\omega(\hat X;x)$ for $x\in D$, and $P_\omega(x)=\kb{\bar\chi_D}$. These do not depend on the direction $a$, and $F_\omega=\bar\chi_D\bar u_D\,u_Df_\omega$. Hence $F_\omega-\tilde\chi h_a$ is the sum of $\tilde\chi(g-h_a)$, $\tilde\chi u_D(f_\omega-Mf_\omega)$ and $(\bar\chi_D\bar u_D-\tilde\chi)u_Df_\omega$, and the last factor has the square $\abs{\bar\chi_D\bar u_D-\tilde\chi}^2\le C\sin^2\frac\phi2\le C\varkappa^2$. The form $\bar\cQ$ for $F_\omega$ is defined with $P_\omega$ in place of $\tilde P$. The distance between these projections is at most $C\varkappa$, and $A\ge\alpha$, so this costs a factor $1+C\varkappa$. We sum over the three directions and all lines and use $\cQ_{s,a}[F]\le4s_0^{-2}\norm F^2\le C_\delta\varepsilon^2\norm F^2$. This gives
+\[
+ \bar\cQ[F_\omega]\le(1+C\delta)\sum_a\int\cQ_{s,a}[\tilde\chi h_a]\dd\varpi(s)+C_\delta\varepsilon^2\Big(\sum_a\norm{g-h_a}^2+\norm{f_\omega-Mf_\omega}^2+\varkappa^2\norm{f_\omega}^2\Big).
+\]
+The first term in the last bracket is absorbed by the terms with $\Lambda_0$, if $C'_\delta$ is large. The second is at most $Cb^{-3}\norm{f_\omega}^2+C_b\sum_{\rm free}\norm{\nabla f_\omega}^2$ by \eqref{eq:Mdiff}. Since $b$ is large and $\varkappa$ is small depending on $C_\delta$, and $\varepsilon$ is small depending on $C_b$, we get
+\begin{equation}\label{eq:onebody}
+ (1+C\delta)k\ge\sum_i\sum_{\hat X}\int\bar\cQ[F_\omega(\hat X;\cdot)]\dd\omega-C\delta\varepsilon^2h .
+\end{equation}
+
+\emph{Step 3, windows and $\Omega$.} Let $\eta_\iota\ge0$ be functions on $\Lambda$ with $\sum_\iota\eta_\iota^2=1$, supported in boxes $Q_\iota$ of side at most $C_\delta/\varepsilon<\frac14L$, with $\sum_\iota\abs{\eta_\iota(x)-\eta_\iota(y)}^2\le\delta^2\varepsilon^2\abs{x-y}^2$, and such that $\sum_\iota\one_{Q_\iota}(x)$ is at most $1+\delta$ on average over the translations of the family, as in \cite[Section 7]{I}. Since $\Delta_s(\eta F)(x)=\eta(x)\Delta_sF(x)+(\Delta_s\eta)(x)F(x+se_a)$, we have $\sum_\iota\bar\cQ[\eta_\iota F]\le(1+\delta)\bar\cQ[F]+C\delta\varepsilon^2\norm F^2$.
+
+Let $\tau=\sum_{x\notin\Omega}\langle p_x\rangle$. If $Q_0\varepsilon^2\tau\ge\mu h$, there is nothing to prove. So we may assume $\tau\le M_0h/Q_0$. The change from $F_\omega$ to $\one_\Omega F_\omega$ costs at most a factor $1+\delta$ and $C_\delta\delta^{-1}\varepsilon^2\tau\le\delta\varepsilon^2h$, if $Q_0$ is large. Hence \eqref{eq:onebody} holds with $\sum_\iota\bar\cQ[\eta_\iota\one_\Omega F_\omega]$ in place of $\bar\cQ[F_\omega]$. We regard $Q_\iota$ as a subset of $\Z^3$.
+
+\emph{Step 4, the trace.} Let $\Gamma_{\omega,\iota}$ be the operator on $\ell^2(\Z^3;\C^2)$ with the kernel
+\[
+ \Gamma_{\omega,\iota}(x,x')=\sum_i\sum_{\hat X}\eta_\iota(x)\eta_\iota(x')\one_\Omega(x)\one_\Omega(x')\,\ip{f_\omega(\hat X;x')}{f_\omega(\hat X;x)}\;\bar\chi_{D(x)}\bar\chi_{D(x')}^* ,
+\]
+where $D(x)$ is the cell of $x$. Since $f_\omega$ is an antisymmetric function on $\Lambda^h$ with values in a fixed Hilbert space, its one-particle density matrix is at most $\norm{f_\omega}^2$, as in \cite[(7.3)]{I}. So
+\[
+ 0\le\Gamma_{\omega,\iota}\le\norm{f_\omega}^2\,\one_{\Omega\cap Q_\iota}P_\omega .
+\]
+If $P_\omega$ is replaced by $P=\one_{\Omega\cap Q_\iota}P_\omega$ in the definition of $\bar\cQ$, the form does not increase. So by Lemma~\ref{lem:identity} and Proposition~\ref{prop:bounded}
+\[
+ \sum_{i,\hat X}\bar\cQ[\eta_\iota\one_\Omega F_\omega]\ge\cQ_\theta(\Gamma_{\omega,\iota})\ge\mu\Tr\Gamma_{\omega,\iota}-(1+\delta)L_{1,3}\,\mu^{5/2}\,\abs{\Omega\cap Q_\iota}\,\norm{f_\omega}^2 .
+\]
+We sum over $\iota$ and integrate over $\omega$. We have $\int\norm{f_\omega}^2\dd\omega=1$, $\int\sum_\iota\Tr\Gamma_{\omega,\iota}\dd\omega=h-\tau$ and $\sum_\iota\abs{\Omega\cap Q_\iota}\le(1+\delta)\abs\Omega$ for a suitable translation of the family. So
+\[
+ (1+C\delta)k\ge\mu(h-\tau)-(1+C\delta)L_{1,3}\,\mu^{5/2}\abs\Omega-C\delta\varepsilon^2h ,
+\]
+and the claim follows if $\delta$ is small and $Q_0\ge M_0$, because we may assume $k\le\mu h\le M_0\varepsilon^2h$.
+\end{proof}
+
+\section{The form with finite differences}\label{sec:limitproof}
+
+In this appendix we prove Lemma~\ref{lem:identity} and Proposition~\ref{prop:bounded}. The proofs do not use Theorem~\ref{thm:texture}, but the same bound by pairs and the same pair function.
+
+\subsection{The form in momentum space}
+\begin{proof}[Proof of Lemma~\ref{lem:identity}]
+Since $PF=F$, we have
+\[
+ \sum_x\abs{P(x)\Delta_{s,a}F(x)}^2=\sum_x\big(\abs{P(x)F(x+se_a)}^2+\abs{F(x)}^2-2\re\ip{F(x)}{F(x+se_a)}\big) ,
+\]
+and the same with $P(x+se_a)$ on the left and $\abs{P(x+se_a)F(x)}^2$ in place of the first term on the right. We take the mean of the two formulas. In momentum space $\sum_x\abs{P(x)F(x\pm se_a)}^2$ is the integral of $e^{\pm is(p_a-p'_a)}\tr\Gamma(p,p')P(p',p)$. The imaginary part of the trace changes its sign if $p$ and $p'$ are exchanged. Hence the mean of the first terms is the integral of $\cos(s(p_a-p'_a))\,\Gamma\cdot P$. The second term is the integral of $\Gamma\cdot P$, and the third of $-(\cos sp_a+\cos sp'_a)\,\Gamma\cdot P$. The term with $\alpha$ is the integral of $\alpha(2-\cos sp_a-\cos sp'_a)\,\Gamma\cdot P$. With the common factor $s^{-2}$, the sum is the integral of $s^{-2}\big(2-\cos sp_a-\cos sp_a'-\theta(1-\cos s(p_a-p_a'))\big)\,\Gamma\cdot P$.
+\end{proof}
+
+\subsection{Reduction to the pair function}
+We now prove Proposition~\ref{prop:bounded}. Its left side is linear in $\Gamma$, and on $0\le\Gamma\le P$ it is smallest for a projection of finite rank. The functions in its range have finite support. So by Theorem~\ref{thm:pair} it is enough to find a map $\Phi$ for which $\cU\ge0$ and $\Xi(K)\ge0$ for all $K$, and to show that $\int(w(p)-\mu)_-\dd p\le(1+\zeta)L_{1,3}\mu^{5/2}$.
+
+We use the units $\mu=1$. That is, we write $p$ for $\mu^{-1/2}p$ and $\sigma=\mu^{1/2}s$. Now $p$ runs over the torus $\cM=(-\pi\mu^{-1/2},\pi\mu^{-1/2}]^3$, whose size goes to infinity, and $\varpi$ is a measure on $\sigma\in[2^{-n_0-1}\eta,\eta]$ with
+\[
+ q(p)=\Big(\frac{e^{i\sigma p_a}-1}\sigma\Big)_{\sigma,a},\qquad w(p)=\norm{q(p)}^2=\sum_aw_1(p_a),\qquad w_1(u)=\int\frac{2-2\cos\sigma u}{\sigma^2}\dd\varpi(\sigma) .
+\]
+Below, $R$ and $R'$ are large numbers, chosen in the order $n_0,R,R',\eta,\mu$. The constants $C$ do not depend on them, $C_R$ may depend on $n_0$ and $R$. We write $e=w-1$ and $e_0(p)=\abs p^2-1$. Let $T(p)_a={\rm sign}(p_a)\,w_1(p_a)^{1/2}$, so $\abs{T(p)}^2=w(p)$, and let $j:\R^3\to L^2(\varpi)\otimes\C^3$, $j(v)=(iv_a)_{\sigma,a}$, an isometry.
+
+\begin{lemma}\label{lem:q}
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item $w_1(u)\le u^2$, and $w_1(u)\ge c_{n_0}\min(u^2,\eta^{-2})$ on the whole torus, for small $\mu$.
+\item On $\{\abs p\le3R'\}$, for $3\eta R'\le1$: $\abs{T(p)-p}\le C\eta^2\abs p^3$, $\abs{DT(p)-1}\le C\eta^2\abs p^2$, and $S(p)=q(p)-j(T(p))$ satisfies $\norm{S(p)}\le C\eta\abs p^2$ and $\norm{DS(p)}\le C\eta\abs p$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(b) follows from the Taylor series. For (a) let $u$ correspond to the momentum $u'=\mu^{1/2}u\in(-\pi,\pi]$ of the lattice. The average of $\cos su'$ over the integers $s_0\le s<2s_0$ is at most $1-c\min((s_0u')^2,1)$, because it is a geometric sum that is small if $s_0\abs{\sin(u'/2)}$ is large. Since $s\le2s_0$ in this block, the block contributes at least $c\,n_0^{-1}(\mu s_0^2)^{-1}\min((s_0u')^2,1)$ to $w_1(u)$. Now $\mu^{1/2}s_0\ge2^{-n_0-1}\eta$, up to a factor $2$, and at most $\eta$.
+\end{proof}
+
+By (a) and (b) we have $\int(w-1)_-\dd p\to\int(\abs p^2-1)_-\dd p=L_{1,3}$ as $\eta\to0$.
+
+\subsection{The map}
+Let $\rho=\Phi_0-\sqrt\theta\,p$ with $\Phi_0$ from \eqref{eq:Phi}. Then $\abs{\rho(p)}\le C(1+\abs p)^{-3}$, and $\abs{D\rho(p)}\le C(1+\abs p)^{-4}$ for $\abs p\ge2$. Let $\psi(p)=\psi_1(\abs{T(p)}/R)$ and $\psi'(p)=\psi_1(\abs p/R')$ with a smooth cut-off function $\psi_1$, $0\le\psi_1\le1$, that is $1$ on $[0,1]$ and $0$ on $[2,\infty)$. We put
+\begin{equation}\label{eq:map}
+ \Phi(p)=\sqrt\theta\,q(p)+\psi'(p)\,j\big(\rho(T(p))\big)-\sqrt\theta\,\psi(p)S(p) .
+\end{equation}
+Here $R'\ge4R$. By Lemma~\ref{lem:q} the set $\{\abs{T(p)}\le2R\}$ lies in $\{\abs p\le3R\}$ for small $\eta$ and $\mu$, so $\psi'=1$ where $\psi\ne0$. For $\abs{T(p)}\le R$ the map is $j(\Phi_0(T(p)))$, so $\Phi$ vanishes on the surface $w=1$. For $\abs p\ge2R'$ it is $\sqrt\theta q(p)$. Let
+\[
+ Z=\Phi(p)-\Phi(p')-\sqrt\theta\,(q(p)-q(p')),\qquad Y=\sqrt\theta\,(q(p)-q(p')) .
+\]
+Hence $\norm Y^2=\theta w(p-p')\le2\theta(w+w')$, $\norm Z\le C$, and by \eqref{eq:U}
+\begin{equation}\label{eq:UE}
+ \cU-\cV=2e_-+2e'_--2\re\ip YZ-\norm Z^2 .
+\end{equation}
+We call a pair $(p,p')$ \emph{near} if $\abs{T(p)}\le R$ and $\abs{T(p')}\le R$. For near pairs $\cU$ and $\norm{\Phi-\Phi'}$ are the functions of Section~\ref{sec:certificate} at the points $T(p),T(p')$, and $\cU\ge0.134(\abs e+\abs{e'})$ by Lemma~\ref{lem:Upos}. For the other pairs $w+w'\ge R^2$ and $2\theta<0.7$, so
+\begin{equation}\label{eq:Ularge}
+ \cU\ge e+e'-(1+\tfrac1{20})\norm Y^2-C\ge\tfrac15(\abs e+\abs{e'})
+\end{equation}
+if $R$ is large. So for all pairs with $e,e'\ge0$ and $e+e'\ge1$ we get from \eqref{eq:UE}
+\begin{equation}\label{eq:betafar}
+ \abs{\beta(p,p')}\le C\frac{\norm Y^2\norm Z^2+\norm Z^4}{e+e'}\le C\norm Z^2 .
+\end{equation}
+
+\begin{lemma}\label{lem:shells}
+For every $R$ and small $\eta$ and $\mu$ (depending on $R$ and $n_0$) we have for $0<\abs K\le R$ and $0<t\le1$
+\[
+ \big\lvert\{p:\ \abs{e(p)}\le t,\ \abs{e(p+K)}\le t\}\big\rvert\le\frac{C\,t^2}{\abs K} .
+\]
+In particular, the integral of $(\abs{e(p)}+\abs{e(p+K)})^{-1}$ over the set where $\abs{e(p)}+\abs{e(p+K)}\le\tau$ is at most $C\tau/\abs K$ for $0<\tau\le1$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:q} the set lies in $\{\abs p\le2\}$ for small $\eta$. For $\abs u\le R+5$ the derivatives $w_1'(u)$ and $w_1''(u)$ differ from $2u$ and $2$ by at most $C_R\eta^2$, and $\abs{w_1'''(u)}\le C_R\eta^2$. We choose orthonormal coordinates $p=(x',x_3)$ with $x_3$ in the direction of $K$. The function $G(p)=w(p+K)-w(p)$ has the partial derivatives $w_1'(p_a+K_a)-w_1'(p_a)$ in the original coordinates. Hence its gradient differs from $2K$ by at most $C_R\eta^2\abs K$, and its second derivatives are at most $C_R\eta^2\abs K$. Hence $\partial_3G\ge\abs K$, and the part of a level set $\{G=\tau'\}$ in $\{\abs{x'}\le3,\abs{x_3}\le3\}$ is a part of a graph $x_3=X(x')$, where $X$ has first and second derivatives of at most $C_R\eta^2$. On it $w$ is the function $V(x')=w(x',X(x'))$, and $D^2V\ge1$ and $\abs{DV(x')-2x'}\le C_R\eta^2$. If the level set meets $\{\abs p\le2\}$, then $V$ is defined for $\abs{x'}\le3$ and has its minimum there at a point $x'_0$ close to $0$. On a ray from $x'_0$ the derivative of $V$ with respect to the square of the distance $\abs{x'-x_0'}$ is at least $\frac12$. So the squares of the distances with $\abs{V-1}\le t$ form a subset of an interval of length $4t$, and $\{x':\abs{V(x')-1}\le t\}$ has at most the area $4\pi t$. On the set in the claim $\abs G\le2t$, and $\dd p$ is $(2\pi)^{-3}(\partial_3G)^{-1}$ times the Lebesgue measure in $(x',\tau')$. This gives the first claim. The second one follows by integrating the first over $t$.
+\end{proof}
+
+
+\subsection{Small and moderate \texorpdfstring{$K$}{K}}\label{sec:smallK}
+Let $\abs K\le\frac12R$ and $p'=p+K$, and let $\beta_0$ be the $\beta$ of Section~\ref{sec:certificate}.
+
+\emph{Near pairs.} We use the variables $T(p)$ and $T(p')$. In them $e,e',\cU$ are the functions of Section~\ref{sec:certificate}, and $\cV$ changes by $\theta(\abs{T(p)-T(p')}^2-w(p-p'))$, which is at most $C_R\eta^2\abs K^2$ in absolute value. Since $\beta$ depends on $\cV$ with the derivative $(\cU-\cV)/(2\cU)$, and $\abs{\cU-\cV}\le C(\abs e+\abs{e'})+C_R\abs K^2$, this changes the integral of $\beta$ over the near pairs by at most $C_R\eta^2\min(\abs K^2,1)$. Here we used that $\abs e+\abs{e'}\le C\cU$, and that the integral of $(\abs e+\abs{e'})^{-1}$ over the near pairs is at most $C_R(1+\log_+\abs K^{-1})$. This follows from Lemma~\ref{lem:shells} and since $\{\abs{e(p)}\le t\}$ has at most the measure $Ct$. The Jacobian of $T$ is $1+O(C_R\eta^2)$, and it is applied to a function whose absolute value has an integral of at most $C_R\min(\abs K^2,1)$. Moreover, in the variable $p$ for $T(p)$, the second point is $p+K+k(p)$ with
+\[
+ k(p)=T\big(T^{-1}(p)+K\big)-p-K,\qquad\abs{k(p)}\le\epsilon\abs K,\qquad\epsilon=C_R\eta^2 .
+\]
+We claim that for this function $k$
+\begin{equation}\label{eq:shift}
+ \int_{\abs p\le R}\abs{\beta_0(p,p+K+k(p))-\beta_0(p,p+K)}\dd p\le C_R\,\epsilon\log\tfrac1\epsilon\,\min(\abs K^2,1)\qquad(0<\abs K\le R).
+\end{equation}
+The bound $\abs{k(p)}\le\epsilon\abs K$ alone would not be sufficient, because $k$ could move the second point onto the Fermi surface on a large set. The sets $\{\abs{p+K+k(p)}\le R\}$ and $\{\abs{p+K}\le R\}$ differ by a set of measure $C_R\epsilon\min(\abs K,1)$, on which $\abs{\beta_0}\le C_R\min(\abs K^2,1)$. Hence the near pairs give the integral of $\beta_0(p,p+K)$ over $\{\abs p,\abs{p+K}\le R\}$ up to an error of at most $C_R\eta^2\log\frac1\eta\min(\abs K^2,1)$.
+
+To prove \eqref{eq:shift} let $\bar K=\min(\abs K,1)$, let $e,e'$ be the values of $e_0$ at $p$ and $p+K$, and $r=\abs e+\abs{e'}$. We have $\cU-\cV=2e_-+2e'_-+\theta\abs K^2-\cN$ and $\cU=r-\cN\ge0.134\,r$ with $\cN=\abs{\Phi_0(p)-\Phi_0(p+K)}^2$. So
+\begin{equation}\label{eq:roughbeta}
+ 0\le\cN\le r,\qquad\abs{\cU-\cV}\le C_R(r+\bar K^2),\qquad\abs{\beta_0(p,p+K)}\le C_R\big(r+\bar K^4r^{-1}\big) .
+\end{equation}
+Let $\tilde e'$, $\tilde r=\abs e+\abs{\tilde e'}$, $\tilde{\cN}$, $\tilde \cU$, $\tilde \cV$ be the values for the pair $(p,p+K+k(p))$. The bounds \eqref{eq:roughbeta} hold for them as well, and $\abs{\tilde e'-e'}\le C_R\epsilon\bar K$. Let $M$ be a large constant that depends on $R$.
+
+\emph{(i) The set $\{r\le M\epsilon\bar K\}$.} Here also $\tilde r\le2M\epsilon\bar K$. We estimate the two functions in \eqref{eq:shift} separately. For the first one we go back to the original variable $T^{-1}(p)$. There the two points differ by $K$, and $\tilde r$ is the sum $\abs{e(p)}+\abs{e(p+K)}$ for the function $e=w-1$. So Lemma~\ref{lem:shells} and \eqref{eq:roughbeta} give at most $C_R\big((\epsilon\bar K)^3+\epsilon\bar K^5\big)/\abs K$ for the integral. For the second function we use the same lemma for $e_0$ in place of $e$. Both integrals are at most $C_R\epsilon\bar K^2$.
+
+\emph{(ii) The set $\{r>M\epsilon\bar K,\ \abs e\le M\bar K\}$.} Here $\frac12r\le\tilde r\le2r$ and $r\le C_R\bar K$. With $b=\cU-\cV$ and $\tilde b=\tilde \cU-\tilde \cV$ we have
+\[
+ \frac{b^2}\cU-\frac{\tilde b^2}{\tilde \cU}=\frac{(b-\tilde b)(b+\tilde b)}\cU+\frac{\tilde b^2(\tilde \cU-\cU)}{\cU\tilde \cU} .
+\]
+Hence by \eqref{eq:roughbeta} the change of $\beta_0$ is at most $C_R(1+\bar K^4r^{-2})$ times $\epsilon\bar K+\abs{\tilde{\cN}-\cN}$. The change of $\cN$ is at most $C_Rr^{1/2}$ times the change of $\Phi_0(p+K)$. This is at most $C_R(\epsilon\bar K\abs{e'}^{-1/2}+\epsilon\bar K)$ if $\abs{e'}\ge M\epsilon\bar K$, and at most $C_R(\epsilon\bar K)^{1/2}$ in any case. In the variables $e,e'$ and the angle around $K$ the measure is $\abs K^{-1}\dd e\dd e'$ times a constant. So the part with $\abs{e'}\ge M\epsilon\bar K$ contributes at most
+\[
+ \frac{C_R\,\epsilon\bar K}{\bar K}\iint_{\epsilon\bar K\le\abs{e'},\ r\le C_R\bar K}\Big(1+\frac{\bar K^4}{r^2}\Big)\Big(1+\frac{r^{1/2}}{\abs{e'}^{1/2}}\Big)\dd e\dd e'\le C_R\,\epsilon\log\tfrac1\epsilon\,\bar K^2 ,
+\]
+and the part with $\abs{e'}\le M\epsilon\bar K$ at most
+\[
+ \frac{C_R\,\epsilon\bar K}{\bar K}\int_{\epsilon\bar K}^{C_R\bar K}\Big(1+\frac{\bar K^4}{r^2}\Big)\big(\epsilon\bar K+r^{1/2}(\epsilon\bar K)^{1/2}\big)\dd r\le C_R\,\epsilon\bar K^2 .
+\]
+
+\emph{(iii) The set $\{r>M\epsilon\bar K,\ \abs e\ge M\bar K\}$.} For $\abs K\ge1$ the function $\cU$ is bounded from below here, and the change of $\beta_0$ is at most $C_R\epsilon+C_R\min(\epsilon^{1/2},\epsilon\abs{e'}^{-1/2})$, because of the square root in $\Phi_0$ at $e'=0$. Its integral is at most $C_R\epsilon$. For $\abs K\le1$ the values $e$ and $e'$ have the same sign and are comparable, $\Phi_0$ is smooth between the two points with $\abs{D\Phi_0}\le C_R\abs e^{-1/2}$, and $\cN\le C_R\abs K^2\abs e^{-1}$. If both points are outside the ball, then $\beta_0=-(\theta\abs K^2-\cN)^2/(4\cU)$. If both are inside, then with $r=\abs e+\abs{e'}$
+\[
+ \beta_0=r-\frac{(2r+\theta\abs K^2-\cN)^2}{4(r-\cN)}=-\theta\abs K^2-\frac{(\theta\abs K^2+\cN)^2}{4(r-\cN)} .
+\]
+In both cases the gradient of $\beta_0(p,p+K')$ in $K'$ is at most $C_R(\abs K+\abs K^3\abs e^{-3})$ for all $K'$ with $\abs{K'}\le2\abs K$. This bound depends on $p$ only through $e=e_0(p)$, which is not changed by the shift. We use it at fixed $p$ on the segment from $K$ to $K+k(p)$. Hence the change of $\beta_0$ is at most $\epsilon\abs K$ times this bound, whose integral over $\abs e\ge M\abs K$ is at most $C_R\abs K$. This proves \eqref{eq:shift}.
+
+\emph{Other pairs.} Both points are outside the ball, so \eqref{eq:betafar} applies, to $\beta$ and in the same way to $\beta_0$. By \eqref{eq:map} and Lemma~\ref{lem:q}, $\norm Z\le C\abs K(1+\abs p)^{-4}+C\abs K(R')^{-4}\one(\abs p\le3R')+C_R\eta\min(\abs K,1)\one(\abs p\le4R)$ for $\abs K\le1$, and $\norm Z\le C(1+\abs p)^{-3}+C(1+\abs{p'})^{-3}+C_R\eta\big(\one(\abs p\le 4R)+\one(\abs{p'}\le4R)\big)$ for all $K$. So the integral of $\norm Z^2$ over these pairs is at most $CR^{-3}\min(\abs K^2,1)+C_R\eta^2\min(\abs K^2,1)$. Together with Proposition~\ref{prop:certificate} we get
+\[
+ \Xi(K)\ge \Xi_0(K)-CR^{-3}\min(\abs K^2,1)-C_R\,\eta^2\log\tfrac1\eta\,\min(\abs K^2,1)\ge\tfrac12c_0\min(\abs K^2,1),
+\]
+with $c_0=\frac12\rho_0h_0$, if first $R$ is large, then $R'$, and then $\eta$ and $\mu$ are small.
+
+\subsection{Large \texorpdfstring{$K$}{K}}\label{sec:largeK}
+Let $\abs K\ge\frac12R$, and let $R_1=R^{1/2}$. Pairs with $\abs{p},\abs{p'}\ge R_1$ contribute at least $-CR_1^{-3}-C_R\eta^2$ to $\Xi(K)$, by \eqref{eq:betafar} and the bound for $\norm Z$ above. In the other pairs one point has a distance less than $R_1$ from the origin. By symmetry we take $\abs p\le R_1$ and count twice. Then $\norm{q(p')}\ge c_{n_0}^{1/2}\frac R4$ by Lemma~\ref{lem:q}(a), and $R_1/\norm{q(p')}\to0$ as $R\to\infty$. For $\abs p\le R_1$ we have $\norm{q(p)}\le\abs p$. Hence as $R\to\infty$
+\[
+ \cU=(1-\theta)\norm{q(p')}^2(1+o(1)),\qquad Y=-\sqrt\theta\,q(p')+O(R_1),\qquad Z=j(\rho(T(p)))+o(1),
+\]
+where the $o(1)$ in the last formula is at most $C_{n_0}R^{-3}+C_R\eta$. With \eqref{eq:UE} we get
+\[
+ \beta(p,p')=e(p)_--\frac\theta{1-\theta}\,\big(\rho(T(p))\cdot y\big)^2+\beta_1(p,p'),\qquad y_a=\frac{\int{\rm Im}\,q(p')_{\sigma,a}\dd\varpi(\sigma)}{\norm{q(p')}} ,
+\]
+where the integral of $\abs{\beta_1(p,p+K)}$ over $\abs p\le R_1$ is $o(1)$. In the cross term of $q(p)$ and $Z$ we use here $\norm{q(p)}\abs{\rho(T(p))}\le C\abs p(1+\abs p)^{-3}$, whose square is integrable, and that it is divided by $\norm{q(p')}\ge\frac14c_{n_0}^{1/2}R$.
+We have $\abs y\le1$ by the Cauchy--Schwarz inequality. The vector $y$ depends on $p'=p+K$, but for $\abs p\le R_2$ it is constant up to $o(1)$, for every fixed $R_2$, and the part with $\abs p\ge R_2$ contributes at most $CR_2^{-3}$. Since $\rho(p)$ is a multiple of $p$ that depends only on $\abs p$, the average of $(\rho\cdot y)^2$ over the directions of $p$ is $\frac13\abs\rho^2\abs y^2$. So
+\[
+ \Xi(K)\ge\int(\abs p^2-1)_-\dd p-\frac\theta{3(1-\theta)}\int\abs{\rho(p)}^2\dd p-o(1)
+\]
+where $o(1)$ is as small as we like if first $R$ is chosen large, then $R'$, then $\eta$ small, and finally $\mu$ small. The right side without $o(1)$ is the limit of $\Xi_0(K)$ for $\abs K\to\infty$, see \eqref{eq:largeK}, and this is at least $c_0$ by Proposition~\ref{prop:certificate}. So $\Xi(K)>0$ for $\abs K\ge\frac12R$. This completes the proof of Proposition~\ref{prop:bounded}. \qed
+
+\section{Flipped spins and walls}\label{app:dipole}
+
+\subsection{The number \texorpdfstring{$\gamma$}{gamma}}
+\begin{proof}[Proof of Lemma~\ref{lem:gamma}]
+Let $\E$ denote the mean over $k\in(-\pi,\pi]^3$, and let $\lambda=\frac13(\cos k_1+\cos k_2+\cos k_3)$. Then
+\[
+ \gamma=g(0)-g(2e_1)=\E\,\frac{1-\cos2k_1}{6(1-\lambda)}=\frac13\sum_{m\ge0}\E\,\lambda^m\sin^2k_1 .
+\]
+Since $\partial_{k_1}\lambda=-\frac13\sin k_1$, integration by parts and the symmetry in the three coordinates give $\E\,\lambda^m\sin^2k_1=\frac3{m+1}\E\,\lambda^{m+1}\cos k_1=\frac3{m+1}\E\,\lambda^{m+2}$. The odd moments vanish. So
+\[
+ \gamma=\sum_{n\ge1}\frac{\E\lambda^{2n}}{2n-1},\qquad\E\lambda^{2n}=36^{-n}\binom{2n}n\sum_{j=0}^n\binom nj^2\binom{2j}j ,
+\]
+because $36^n\E\lambda^{2n}$ is the number of closed walks of length $2n$ on $\Z^3$ that start at $0$. From $1-\cos u\ge2u^2/\pi^2$ on $[-\pi,\pi]$ we get $\lambda\le\exp(-2\abs k^2/(3\pi^2))$, and with the symmetry $\lambda\mapsto-\lambda$ this gives $\E\lambda^{2n}\le2\big(\tfrac14\sqrt{3\pi}\big)^3n^{-3/2}<n^{-3/2}$. The sum of the terms with $n\le625$, computed exactly with rational numbers, is less than $0.209837$, and the rest is less than $\frac23\,625^{-3/2}<0.000043$. Hence $\gamma<0.20988$. Finally $\frac{0.7901}{1.2099}>0.653$.
+\end{proof}
+
+The number $\gamma$ also has a closed form. Let $g_0=2g(0)=0.50546\ldots$, which was computed by Watson \cite{Watson}. In our normalization the value of $g(e_1+e_2)$ in \cite{GB} is $\frac5{24}g_0-\frac1{4\pi^2g_0}$. The equations for $g$ at the sites $0$ and $e_1$ give $\gamma=1-2g_0+4g(e_1+e_2)$, and so $\gamma=1-\frac76g_0-\frac1{\pi^2g_0}=0.209841\ldots$ (not used here).
+
+\subsection{A smooth function near a flipped spin}
+\begin{proof}[Proof of Lemma~\ref{lem:isolated}]
+We have $u(y)=0$, because $y\in B$. Let $Q=Q(y)$ and $h_1=Mu$ on $Q$. We define $g_1=u-h_1$ only on $Q\setminus\{y\}$, and $g_1(y)=0$. So $\sum_Q\norm{Mu-u}^2=\sum_{Q\setminus\{y\}}\norm{g_1}^2+\norm{h_1(y)}^2$, and $g_1=0$ on $\partial Q$. Let $\mathcal E'$ be the energy on the bonds of $Q$ without $y$, and $\mathcal E$ the energy on all bonds of $Q$. Since $h_1$ is harmonic and $g_1$ vanishes on $\partial Q$, the inner product of their gradients on all bonds of $Q$ is zero. Hence on the bonds without $y$ it is minus the sum over the six bonds at $y$, and is at most $C\,m\,\mathcal E'(g_1)^{1/2}$, where $m$ is the largest value of $\norm{\nabla h_1}$ at $y$. Here we used that $\norm{g_1(y\pm e_a)}^2\le C\mathcal E'(g_1)$ in three dimensions, uniformly in $b$, which follows from Sobolev's inequality after $g_1$ is extended by zero, and since $\Z^3\setminus\{0\}$ and $\Z^3$ have comparable energies for a suitable value at $0$. Estimates for harmonic functions give $m^2\le Cb^{-3}\mathcal E(h_1)$. So
+\[
+ \mathcal E'(u)\ge\Big(1-\frac C{\delta b^3}\Big)\mathcal E(h_1)+\Big(1-\frac\delta4\Big)\mathcal E'(g_1) .
+\]
+By Lemma~\ref{lem:dipole}, $\mathcal E'(g_1)\ge\kappa_0\sum_a\norm{g_1(y+e_a)-g_1(y-e_a)}^2$, and the difference to the same expression with $u$ is again controlled by $m$. This proves the first claim. For \eqref{eq:Mdiff} we use $\norm{g_1}^2\le Cb^2\mathcal E'(g_1)$, $\mathcal E'(g_1)\le C\mathcal E'(u)$, and $\norm{h_1(y)}^2\le Cb^{-3}\sum_Q\norm{h_1}^2$.
+\end{proof}
+
+\subsection{Walls between cells}\label{app:walls}
+\begin{proof}[Proof of Proposition~\ref{prop:walls}]
+This is proved as Propositions 4.1 and 4.2 of \cite{I}. For \eqref{eq:marks} there are two additional reasons for a mark. In both we may assume that there is no hole of $\hat X$ in the cell of $x$ or in its neighbors. The first is a cell $D$, equal or next to the cell of $x$, with $\abs{B_D}>\varkappa^2\abs D$. By \cite[Lemma 3.4]{I} the projection onto these labels is at most $C\varkappa^{-2}l^{-6}\sum_{\{p,q\}\subset D}P_{pq}$. The second is that $\abs{B_D}\le\varkappa^2\abs D$ and $\abs{B_{D'}}\le\varkappa^2\abs{D'}$, but more than $\varkappa l^2$ flipped sites lie near the wall. By \cite[Lemma 3.2(a)]{I} the integral over these labels is at most $(\varkappa l^2)^{-1}Cl^{-3}\sum_{y,p}P_{yp}$, where $y$ runs over the at most $C_bl^2$ sites near the wall and $p$ over the sites of the cell. For a fixed vector $y-x$ the site $y$ is near a wall only for a fraction $C_b/l$ of the translations of the partition. So on average at most $C_bl^5$ pairs of vectors $y-x$, $p-x$ occur. The sums over $x$ are bounded with \cite[Lemma 2.1]{I} by $C_\varkappa l^2k$.
+
+For \eqref{eq:walls} we multiply the inequality of \cite[Proposition 4.2]{I} with $w=w_0$ by $2$, and note that by \cite[(4.2)]{I} its error is on average at most $Cw_0l^{-1}[(\varkappa^2+l^{-3})l^2k+l^{-6}h]\le C\delta^{-3}[(\varkappa^2+l^{-3})k+l^{-8}h]$. This is at most $\delta k+\delta^4\varepsilon^2h$ for small $\varepsilon$.
+\end{proof}
+
+The average over the translations concerns only three nonnegative quantities, the left side of \eqref{eq:marks}, the error in \cite[(4.2)]{I} that enters \eqref{eq:walls}, and the left side of \eqref{eq:layer}. We choose a translation for which each of them is at most four times its average. This changes only the constants in the error terms. In Appendix~\ref{app:angle} we also need \eqref{eq:walls} for the larger class of weak walls that is defined with $2\varkappa$ in place of $\varkappa$. Hence we choose the translation for the error in \cite[(4.2)]{I} of this larger class, which is at least the one of the smaller class.
+
+\section{The angle between neighboring cells, complete proof}\label{app:angle}
+
+This appendix proves Lemma~\ref{lem:singlet} and Proposition~\ref{prop:texture}. Section~\ref{sec:angle} explains the idea.
+
+\subsection{Moving the hole}
+Fix a cell $D$ that contains no hole of $\hat X$, the label $\chi_D$, the labels of the other cells and $\nu\ge0$. We consider the graph whose vertices are the pairs $(z,B)$, $z\in D$, $B\subset D\setminus\{z\}$, $\abs B=\nu$, and whose edges are the hops of the hole $z$ inside $D$. By \eqref{eq:incell} the sum of $\norm{f_B(z)-f_{B'}(z')}^2$ over the edges is a part of $\mathcal K_i$. Let $k_D$ be this part, integrated over $\chi_D$ and summed over all $\nu\ge0$. For $\nu=0$ the paths in the next lemma are walks of the hole alone.
+
+\begin{lemma}\label{lem:paths}
+Let $x,x'\in D$, and let $\mathcal P$ be a fixed shortest lattice path in $D$ from $x$ to $x'$ within distance $2$ of the straight segment $[x,x']$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item For all $B$ with $x,x'\notin B$ there is a path in the graph from $(x,B)$ to $(x',B)$ with at most $C(\abs{x-x'}+1)$ edges.
+\item Let $s,s'\in D$ lie on one line in the direction $e_a$, with $x=s+e_a$ and $x'=s'+e_a$. For all $B$ with $s,s',x,x'\notin B$ there is a path in the graph with $\abs B+1$ flipped sites from $(x,B+s)$ to $(x',B+s')$ with at most $C(\abs{x-x'}+1)$ edges.
+\end{enumerate}
+In both cases the hole stays within distance $C$ of $\mathcal P$, and at every vertex $(z,\tilde B)$ of the path every site of $B$ has a distance of at most $C$ from $\tilde B\cup\{z\}$, with a map from $B$ to $\tilde B\cup\{z\}$ that takes every value at most $C$ times. For given $x$ and $x'$ a given edge occurs in the paths of at most $C$ sets $B$.
+\end{lemma}
+\begin{proof}
+Let $p_0=x,p_1,\dots,p_m=x'$ be the sites of $\mathcal P$. We use exchanges in blocks: if a hole moves in a block of $2\times3$ sites, it can produce every even permutation of the five spins \cite{Wilson}. At least two of five spins are both flipped or both unflipped. So with at most $C$ steps of the hole every arrangement in the block with the same number of flipped spins can be reached, and the other spins of the block can be left unchanged, whatever they are.
+
+(a) At the beginning the hole is at $p_0$ and the spin $u$ at $p_m$ is not flipped. The hole makes three passes. In the first it goes along $\mathcal P$ to $p_m$. This shifts all spins on $\mathcal P$ by one site towards $p_0$, and $u$ is now at $p_{m-1}$. In the second pass the hole goes back to $p_1$ and carries $u$ along: if the hole is at $p_i$ and $u$ at $p_{i-1}$, a motion in a block brings $u$ to $p_{i-2}$, the hole to $p_{i-1}$, and the spin from $p_{i-2}$ to $p_i$. At the end $u$ is at $p_0$, the hole at $p_1$, and the spins that were at $p_1,\dots,p_{m-1}$ are at $p_2,\dots,p_m$. In the third pass the hole goes along $\mathcal P$ from $p_1$ to $p_m$ and shifts them back. Hence the hole is at $p_m$, $u$ is at $p_0$, and all other spins are where they were. Whenever a motion in a block is completed, the map from $B$ to $\tilde B$ is one-to-one, and it has moved every flipped spin by at most one site.
+
+(b) For $s'=s$ there is nothing to do. If $s'=s-e_a$, then $x'=s$, and one motion in a block that contains $s'$, $s$ and $x$ is enough. Otherwise $x'\notin B+s$, and by (a) we first move the hole to $x'$ with the flipped sites $B+s$. It remains to exchange the unflipped spin $u$ at $s'$ and the flipped spin $v$ at $s$.
+
+First let $s'=s+je_a$ with $j\ge1$. The hole at $x'=s'+e_a$ carries $u$ along the line to $s$, as in the second pass of (a), and is then at $s+e_a$. This shifts $v$ and the spins between $s$ and $s'$ by two sites in the direction $e_a$, so $v$ is at $s+2e_a$. In the same way the hole then carries $v$ in the direction $e_a$ to $s'+e_a$, and is then at $s'$. This shifts the spins in between back by two sites. One more step of the hole to $x'$ brings $v$ to $s'$.
+
+Now let $s'=s-je_a$ with $j\ge2$. Then $x'$ lies between $s'$ and $s$. The hole makes one step from $x'$ to $s'$, which brings $u$ to $x'$. It carries $u$ in the direction $e_a$ to $s$, and is then at $s-e_a$, while $v$ is at $s-2e_a$. In the same way it carries $v$ to $s'$, and is then at $x'$. The spins in between come back.
+
+In both cases the map from $B$ to $\tilde B$ is one-to-one whenever a motion is completed, and it has moved every spin of $B$ by at most two sites.
+
+The steps of the hole within a motion depend on the arrangement in the block. So there the map from $B$ to $\tilde B$ takes every value at most $C$ times. In all passes a site of $\mathcal P$ is visited at most $C$ times, so the edge determines the motion up to $C$ possibilities.
+\end{proof}
+
+\begin{corollary}\label{cor:moves}
+Let $n=\abs D$ and $l^{-1}\le\varkappa\le1$. Sums over $B$ include the integral over $\chi_D$, and $f_B(x)$ is zero if $x\in B$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item $\displaystyle\frac1n\sum_{B}\sum_{x,x'\in D\setminus B}\norm{f_B(x)-f_B(x')}^2\le Cl^2k_D$.
+\item $\displaystyle\frac1n\sum_{\abs B\le\varkappa^2n+1}\ \sum_{s\in B}\ \sum_{x\in D\setminus B}\norm{f_B(x)-f_B(s-e_a)}^2\le C\varkappa^{2/3}l^2k_D$, where $s$ is restricted to sites with $s-e_a\in D\setminus B$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+We use the paths of Lemma~\ref{lem:paths}(a) and the Cauchy--Schwarz inequality, which gives a factor $Cl$ for the length of the paths. An edge at $(z,\tilde B)$ is used for the pair $(x,x')$ only if the segment $[x,x']$ has distance at most $C$ from $z$. For fixed $x'$ there are at most $Cn(1+\abs{z-x'})^{-2}$ such $x$. In (a) the sum over $x'$ is at most $Cnl$. In (b), $x'=s-e_a$, and $s\in B$ has distance at most $C$ from $\tilde B\cup\{z\}$, a set of at most $\varkappa^2n+2$ sites. The sum of $(1+\abs{z-s})^{-2}$ over the sites $s$ with distance at most $C$ from this set is at most $C(\varkappa^2n)^{1/3}\le C\varkappa^{2/3}l$.
+\end{proof}
+
+\subsection{The singlet of two spins in neighboring cells}
+\begin{proof}[Proof of Lemma~\ref{lem:singlet}]
+Let $A=D\setminus\{z\}$ and $A'=D'\setminus\{z\}$ be the sets of spins, $A_0=A\setminus\{s\}$, $A_0'=A'\setminus\{s'\}$, $j=\frac12\abs A-\abs B$, $j'=\frac12\abs{A'}-\abs{B'}$. The numbers $2j$ and $2j'$ are between $cl^3$ and $Cl^3$. We write $\chi=\chi_D$ and $\chi'=\chi_{D'}$. Let $\Theta=P_{j-\frac12}\chi_B\otimes P_{j'-\frac12}\chi'_{B'}$, a vector for the spins in $A_0\cup A'_0$, and let $\sigma$ be the singlet of $s$ and $s'$. By \cite[Lemma 3.1]{I} the vectors $(2j)^{1/2}(2j')^{1/2}\Theta$ resolve a projection. Hence the integral and the sum of $4jj'\norm{\ip{\Theta\otimes\sigma}{f(z)}}^2$ is at most $\ip{f(z)}{P_{ss'}f(z)}$.
+
+We have $\sqrt2\,\sigma=a_{00}\,\chi_s\chi'_{s'}+a_{10}\,\chi^\perp_s\chi'_{s'}+a_{01}\,\chi_s\chi'^\perp_{s'}+a_{11}\,\chi^\perp_s\chi'^\perp_{s'}$ with $\abs{a_{00}}=\abs{a_{11}}=\sin\frac\phi2$ and $\abs{a_{10}}=\abs{a_{01}}=\cos\frac\phi2$, see \eqref{eq:angle}. By \cite[Lemma 3.5]{I}, applied to $A_0$ and the spin $s$,
+\begin{align}
+ P_{j-\frac12}\chi_B\otimes\chi_s&=P_j\chi_B-\frac1{2j+2}\,v_B\otimes\chi_s+\frac{2j+1}{2j+2}\,u_B\otimes\chi_s^\perp,\label{eq:exp1}\\
+ P_{j-\frac12}\chi_B\otimes\chi_s^\perp&=P_{j-1}\chi_{B+s}+\frac1{2j}\,\Sb^-_A\big(P_{j-\frac12}\chi_B\otimes\chi_s\big).\label{eq:exp2}
+\end{align}
+Here $v_B=P_{j+\frac12}\chi_B$ and $u_B=(2j+1)^{-1}\Sb^+_{A_0}v_B$ on $A_0$. On the right sides $P_j\chi_B$ and $P_{j-1}\chi_{B+s}$ are formed in $A$. In \eqref{eq:exp2} we used that $P_{j-1}\chi_{B+s}=P_{j-1}\big(P_{j-\frac12}\chi_B\otimes\chi^\perp_s\big)$, because the other components of $\chi_B$ in $A_0$ have total spin at least $j+\frac12$. We insert these formulas, and the same for $s'$. The leading terms are $a_{00}P_j\chi_B\otimes P_{j'}\chi'_{B'}$, $a_{10}P_{j-1}\chi_{B+s}\otimes P_{j'}\chi'_{B'}$ and $a_{01}P_j\chi_B\otimes P_{j'-1}\chi'_{B'+s'}$. After multiplication by $((2j+1)(2j'+1))^{1/2}$ their inner products with $f(z)$ are the three terms in the claim, up to factors $1+O(l^{-3})$. The other terms are collected in $r_{B,B'}$.
+\begin{itemize}[leftmargin=1.4em]
+\item The factors $1+O(l^{-3})$ and the terms with $v_B$ or $v'_{B'}$ contribute at most $Cl^{-6}$, by the first formula in \cite[(3.3)]{I}.
+\item The terms with $u_B\otimes\chi_s^\perp$ or $u'_{B'}\otimes\chi'^\perp_{s'}$ contribute at most $Cl^{-3}(l^{-3}+l^{-3}\sum_rP_{sr})$, or the same with $s'$, by the second formula in \cite[(3.3)]{I} and \cite[Lemma 3.2(b)]{I}.
+\item In the terms with $\frac1{2j}\Sb_A^-$ the vectors $P_{j-\frac12}\chi_B\otimes\chi_s$ have the total spin $j$ in $A$ and the largest weight. So the sum over $B$ of the projections onto their images under $\Sb^-_A$ is at most $\Sb_A^-P_jW_\nu(\chi)\Sb_A^+=2jP_jW_{\nu+1}(\chi)$, where $W_\nu(\chi)$ projects onto $\nu$ flipped spins. After integration over $\chi$ with the weight $2j+1$ and multiplication by $(2j)^{-2}$ we get at most $\frac C{2j}\le Cl^{-3}$.
+\item The term with $a_{11}$ and $P_{j-1}\chi_{B+s}\otimes P_{j'-1}\chi'_{B'+s'}$ contributes at most $\varkappa^2$ times the weight of the labels with $s\in B_D$. This is at most $C\varkappa^2l^{-3}\sum_rP_{sr}$ by \cite[Lemma 3.2(a)]{I}.
+\end{itemize}
+In a product of two small terms we use one of these bounds, and for the other cell the fact that the vectors resolve at most the identity.
+\end{proof}
+
+\subsection{Counting paths}\label{sec:counting}
+In the next section we average over many paths on one line. Here we count how often a hop is used. We call a site $s\in D\setminus B$ that is isolated from $B$ an \emph{isolated site} for $B$, and write $m_B$, $d_B$ for $m^a_B$, $d^a_B$. For a line in the direction $e_a$ through $D$ let $I_0$ be the interval of its sites in $D$ with distance larger than $2b$ from the walls perpendicular to $e_a$. We extend $I_0$ by reflection at its ends to an interval of three times the length. A site of the extended interval stands for its mirror image in $I_0$, so every site of $I_0$ has at most three copies, and the distance between two copies is at least the distance between the sites. For a copy $u$ we also write $u$ for its site in $I_0$, for example in $(u+e_a,B+u)$. Dyadic intervals are the intervals of one fixed dyadic partition of the extended line.
+
+\begin{lemma}\label{lem:counting}
+Let $0\le q_1\le q_2$. Assume, as in the definition of $k_D$, that there is no hole of $\hat X$ in $D$. For every line and every $B$ let a set of pairs $(I_1,I_2)$ of neighboring intervals be given, where $I_2$ is dyadic of length $2^{q_2}$, and $I_1$ is dyadic of length $2^{q_1}$, or a single site if $q_1=0$. Let $\hat I_i\supset I_i$ be the dyadic interval of twice the length, or $\hat I_1=I_1$ if $I_1$ is a single site, and let $U_i\subset\hat I_i$ be sets of copies of isolated sites for $B$ with $\abs{U_i}\ge c2^{q_i}$. The intervals and the sets may depend on $B$ and on the line. Let $\mathcal E_B(I_1,I_2)$ be the average over $u\in U_1$, $u'\in U_2$ of the energy on the edges of the path of Lemma~\ref{lem:paths}(b) from $(u+e_a,B+u)$ to $(u'+e_a,B+u')$, together with $\norm{d_B(u)}^2+\norm{d_B(u')}^2$. Then the sum of $\mathcal E_B(I_1,I_2)$ over the lines, over $B$ and over the pairs, integrated over $\chi_D$, is at most $Ck_D$.
+\end{lemma}
+\begin{proof}
+\emph{(i) Edges.} Consider an edge at $(z,\tilde B)$, and suppose that it lies on the path for some $B$, $(I_1,I_2)$, $u,u'$. By Lemma~\ref{lem:paths} the site $z$ has distance at most $C$ from the segment between $u$ and $u'$. Hence $z$ determines the line up to $C$ possibilities. The segment is contained in the mirror image of the smallest interval that contains $\hat I_1$ and $\hat I_2$. So one of the at most three copies of a site of $I_0$ nearest to $z$ has distance at most $C2^{q_2}$ from $\hat I_2$. Therefore $\hat I_2$ is one of at most $C$ dyadic intervals of length $2^{q_2+1}$. Then $I_2$ is one of its two halves, and $I_1$ is one of the two neighbors of $I_2$ with the given length. Hence at most $C$ pairs $(I_1,I_2)$ are possible, for all $B$ together. Now fix such a pair. For given $u\in\hat I_1$ and $u'\in\hat I_2$ the edge lies on the paths of at most $C$ sets $B$, by Lemma~\ref{lem:paths}. For each of them the energy on the edge enters $\mathcal E_B(I_1,I_2)$ with the factor $\abs{U_1}^{-1}\abs{U_2}^{-1}\le C2^{-q_1-q_2}$. There are at most $4\cdot2^{q_1+q_2}$ pairs $u,u'$. So the total factor of the energy on the edge is at most $C$.
+
+\emph{(ii) Dipoles.} Fix $B$ and an isolated site $s$. It has at most three copies $u$, and $u\in\hat I_1$ is possible for at most $C$ pairs $(I_1,I_2)$. In each of them $\norm{d_B(u)}^2$ enters with the factor $\abs{U_1}^{-1}\le C2^{-q_1}$. The same holds for $u'$. Hence the total factor of $\norm{d_B(s)}^2$ is at most $C$, and the sum of $\norm{d_B(s)}^2$ over $B$ and the isolated sites $s$, integrated over $\chi_D$, is at most $Ck_D$ by Lemma~\ref{lem:isolated}.
+\end{proof}
+
+\subsection{The energy of the texture}
+\begin{proof}[Proof of Proposition~\ref{prop:texture}]
+We fix $i$, $\hat X$, the direction $a$, two neighbors $D,D'$ and the labels of the other cells. All labels in the following are such that the wall is of weak type. Let $D$ lie to the left of $D'$. Let $\mathcal S$ be the cross-section of the wall, and let $l_1,l_2$ be the lengths of $D$ and $D'$ in the direction $e_a$. So $\abs{\ell-\frac12(l_1+l_2)}\le1$.
+
+\emph{Step 1, good lines.} The vector $m_B(s)$ is defined if $s\notin B$ is isolated from $B$. In this proof we call these $s\in D$ the \emph{isolated sites} of $D$, and the $s'\in D'\setminus B'$ that are isolated from $B'$ the isolated sites of $D'$. We consider the lines in the direction $e_a$ through $D\cup D'$. For such a line let $N$ be the set of its sites in $D$ that have distance larger than $2b$ from the walls of $D$ perpendicular to $e_a$ and are not isolated sites. The line is \emph{good} if $\abs N\le\delta^4l(\log l)^{-4}$, the same holds for $D'$, and there is no site of $B\cup B'$ within distance $4b$ of its wall bond. The lines with distance at most $2b$ from the other walls of $D$ are not good, and they are at most a fraction $C_bl^{-1}$ of all lines. On the other lines a site of $N$ has distance at most $2b$ from a site of $B$, and there are at most $(4b+1)^3\abs B$ such sites in $D$. Since $\abs B\le\varkappa^2\abs D$ with $\varkappa=(\log l)^{-3}$, all but $\delta^4\abs{\mathcal S}$ of the lines are good if $l$ is large. Let $T$ be the set of all isolated sites $s\in D$ on good lines. Let $\Sigma$ be the set of all $s\in T$ with distance at most $\delta^3l$ from the wall whose mirror image $s'\in D'$ is an isolated site of $D'$. The sets $T',\Sigma'$ in $D'$ are defined in the same way, and $\Sigma'$ is the mirror image of $\Sigma$. Let $\E_\Sigma$ and $\E_T$ denote the averages in which every good line has the same weight. Their densities are at most $C/(\delta^3\abs D)$ and $C/\abs D$.
+
+\emph{Step 2, the identity.} Let $x\in D$ lie between the two planes. If $x\in B$, then $f_\omega(x)=0$, and there is nothing to show. So let $x\notin B$. We take Lemma~\ref{lem:singlet} for $s\in\Sigma$, its mirror image $s'$ and $z=s-e_a$, and average over $s$. We write the result as
+\begin{equation}\label{eq:main}
+ \sin\tfrac\phi2\,\tau_0f_\omega(x)=-\cos\tfrac\phi2\,\big[\tau_1\big(\E_\Sigma m_B-\E_Tm_B\big)+\tau_2\big(\E_{\Sigma'}m_{B'}-\E_{T'}m_{B'}\big)\big]+\sum_{\iota=1}^5\varrho_\iota(x) ,
+\end{equation}
+where $m_B=m^a_B$, the quantities with a prime belong to $D'$, and
+\begin{align*}
+ \varrho_1&=\sin\tfrac\phi2\,\tau_0\,\E_\Sigma\big(f_\omega(x)-f_\omega(s-e_a)\big),&\varrho_2&=\E_\Sigma\,r_{B,B'}(s-e_a),\\
+ \varrho_3&=\cos\tfrac\phi2\,\tau_1\,\E_\Sigma\big(m_B(s)-f_{B+s,B'}(s-e_a)\big),&\varrho_5&=-\cos\tfrac\phi2\,\big(\tau_1\E_Tm_B+\tau_2\E_{T'}m_{B'}\big),\\
+ \varrho_4&=\cos\tfrac\phi2\,\tau_2\,\E_\Sigma\big(m_{B'}(s')-\pi\,f_{B,B'+s'}(s-e_a)\big) .
+\end{align*}
+Here $\pi$ is the phase of $\ip{\chi_D}{\chi_{D'}}$, and $\tau_2$ is the number of Lemma~\ref{lem:singlet} times $\bar\pi$. For $x\in D'$ we do the same with $z=s'+e_a$ and multiply the identity with $\bar\pi$. Then $\tau_1$ and $\tau_2$ are the same numbers as for $x\in D$, and the phase appears in $\varrho_3$ and not in $\varrho_4$. We claim that the integral over the labels of $\ell^{-2}\sum_x\norm{\varrho_\iota(x)}^2$, summed over all pairs of neighbors, $\hat X$ and $i$, is at most $C\delta^3(k+\varepsilon^2h)$ for each $\iota$. We note that $\sum_x$ gives a factor of at most $C\abs D$ if $\varrho_\iota$ does not depend on $x$, and that $\abs D\,\E_\Sigma\le C\delta^{-3}\sum_{s\in\Sigma}$.
+
+$\varrho_1$: By Corollary~\ref{cor:moves}(a), and since $\sin\frac\phi2\le\varkappa$, we get at most $C\varkappa^2\delta^{-3}k$.
+
+$\varrho_2$: We use \eqref{eq:rest}. For the term with $P_{ss'}$ we take the loops in the proof of \cite[Lemma 2.1]{I} for the hole at $s-e_a$ and the spins at $s$ and $s'$, whose distance is at most $3\delta^3l$. As the path from $s$ to $s'$ we choose the straight segment. Each loop has at most $C\delta^3l$ steps, and a given step is used for at most $C\delta^3l$ sites $s$, because it determines the line of $s$ up to $C$ possibilities. Hence we get at most $\ell^{-2}C\delta^{-3}(\delta^3l)^2k\le C\delta^3k$. In the second term in \eqref{eq:rest} the vector from the hole to $s$ is always $e_a$, but the one to $s'$ depends on $s$. So we first remove $P_{s'r}$. The sum of the three projections $P_{ss'}$, $P_{sr}$ and $P_{s'r}$ is $\frac32$ if the total spin of $s,s',r$ is $\frac12$, and it is $0$ if the total spin is $\frac32$. Hence $P_{s'r}\le2(P_{ss'}+P_{sr})$, and the second term is at most $C(\varkappa^2+l^{-3})\big(P_{ss'}+l^{-3}\sum_rP_{sr}\big)$. The part with $P_{ss'}$ is smaller than the first term. The other part, summed over all positions of the hole, is at most $C(\varkappa^2+l^{-3})l^2k$ by \cite[Lemma 2.1]{I}. If $x\in D'$, then $z=s'+e_a$, and we exchange the roles of $s$ and $s'$. For the third term we use \eqref{eq:layer}. Hence we get $C\ell^{-2}l^{-3}h\le Cl^{-5}h\le\delta^3\varepsilon^2h$.
+
+$\varrho_3$: This is $\frac12\E_\Sigma d_B$ up to a phase and the factor $\cos\frac\phi2\le1$, and the sum of $\norm{d_B(s)}^2$ over the labels and the isolated $s$ is at most $Ck$ by Lemma~\ref{lem:isolated}. So we get $C\ell^{-2}\delta^{-3}k$.
+
+$\varrho_4$: For the label $(B,B'+s')$ we move the hole from $s-e_a$ along the line to the wall, across the wall bond, and on to $s'+e_a$. Inside the cells we use the paths of Lemma~\ref{lem:paths}(a). They have at most $C\delta^3l$ edges, and a given edge is used for at most $C\delta^3l$ sites $s$. Hence this part costs at most $\ell^{-2}C\delta^{-3}(\delta^3l)^2k\le C\delta^3k$. The wall bond is weak, because there is no flipped site near it. For the label $(B,B'+s')$ the wall may fail to be of weak type only because the numbers of flipped sites have increased by one; we use \eqref{eq:walls} with $2\varkappa$ in place of $\varkappa$. A wall bond is used for at most $\delta^3l$ sites $s$. So we get at most $\ell^{-2}C\delta^{-3}\,\delta^3l\,w_0^{-1}(k+\varepsilon^2h)\le CC_0^{-1}\delta^3(k+\varepsilon^2h)$. The change from $f_{B,B'+s'}(s'+e_a)$ to $m_{B'}(s')$ is as in $\varrho_3$.
+
+$\varrho_5$: By Lemma~\ref{lem:zeromean}, for every $y\in D\setminus B$ the sum of $f_{B+s}(y)$ over all $s$ is zero. So, with the convention $f_{B+s}(y)=0$ for $s\in B$ or $s=y$,
+\[
+ \E_Tm_B=\E_T\big(m_B(s)-f_{B+s}(s-e_a)\big)+\E_T\big(f_{B+s}(s-e_a)-f_{B+s}(y)\big)+\Big(\E_T-\frac1{\abs D}\sum_{s\in D}\Big)f_{B+s}(y) .
+\]
+We take the square of the norm and average over $y\in D\setminus B$. The first term is as in $\varrho_3$. In the second the $y\ne s$ give $C\varkappa^{2/3}k$ by Corollary~\ref{cor:moves}(b), applied to the sets $B+s$. The $y=s$ give at most $Cl\abs D^{-2}$ times the weight of the states with a flipped spin next to the hole. As we show at the end of Step 3, this weight is at most $Cl^2k$. In the last term the difference of the two densities is at most $C/\abs D$, and the sum of its absolute values over $s$ is at most $C\delta^4$. Hence its square is at most $C\delta^4\abs D^{-1}\sum_s\norm{f_{B+s}(y)}^2$. Summed over $B$ this is $C\delta^4\abs D^{-1}\sum_B\abs B\,\norm{f_B(y)}^2$, and by \cite[Lemma 3.4]{I} its integral over the labels is at most $C\delta^4l^{-6}\sum_{r,r'\in D}\norm{P_{rr'}f(\hat X;y)}^2$. By \cite[Lemma 2.1]{I} the sum over $y$, $\hat X$ and the cells is at most $C\delta^4l^2k$.
+
+\emph{Step 3, gaps.} Fix a good line, and let $\xi(s)\in\{1,\dots,l_1\}$ be the coordinate of $s\in D$ in the direction $e_a$. We write $\E_\Sigma m_B-\E_Tm_B$ as the average over the good lines of $\sum_sc(s)m_B(s)$, where $s$ runs over the isolated sites of the line in $D$. Then $\sum_sc(s)=0$ on every line. We want to sum by parts, and have to bridge the set $N$.
+
+Let $I_0$ be the interval of the sites on the line in $D$ with distance larger than $2b$ from the walls perpendicular to $e_a$. As in Section~\ref{sec:counting} we extend $I_0$ by reflection to an interval of three times the length, and with it $m_B$, $N$ and the notion of isolated sites. The coefficients $c(s)$ are not extended. Let $\mathcal I$ be the set of the maximal dyadic intervals $I$ of the line with $\abs{I\cap N}>\frac14\abs I$. They are disjoint and cover $N$, $\sum_{I\in\mathcal I}\abs I\le C\abs N$, and in the dyadic interval $\hat I\supset I$ of twice the length at least $\frac34$ of the sites are isolated. In particular $\abs I\le C\abs N\le C\delta^4l$, so if $I$ meets $I_0$, then $\hat I$ lies in the extended interval. Let $\bar m(I)$ be the average of $m_B$ over the isolated sites in $\hat I$. We put $\tilde m=\bar m(I)$ on $I\in\mathcal I$ and $\tilde m=m_B$ elsewhere, and $c(s)=0$ for the sites that are not isolated. Let $c^*(\xi)$ be minus the sum of $c(s)$ over all $s$ with $\xi(s)\le\xi$. This is the part of the average over $T$ up to $\xi$ minus the part of the average over $\Sigma$. So
+\begin{gather}
+ \sum_sc(s)m_B(s)=\sum_\xi c^*(\xi)\big(\tilde m(\xi+1)-\tilde m(\xi)\big)+\sum_{I\in\mathcal I}\sum_{s\in I}c(s)\big(m_B(s)-\tilde m(s)\big),\label{eq:parts}\\
+ \abs{c^*(\xi)}\le\frac\xi{l_1}+C\delta^3 .\label{eq:cstar}
+\end{gather}
+In the first sum there are three kinds of terms. If $\xi$ and $\xi+1$ do not belong to intervals of $\mathcal I$, both sites are isolated, and the difference occurs in $G_D$. We call these terms regular. Inside an interval $I$ the difference is zero. The others are the jumps at the ends of the intervals.
+
+\emph{Jumps.} A jump belongs to two neighboring intervals $I_1,I_2$ of lengths $2^{q_1}\le2^{q_2}$, where $I_2\in\mathcal I$, and $I_1\in\mathcal I$ or $I_1$ is a single site outside these intervals. In the second case let $\bar m(I_1)=m_B$ at this site. So $\bar m(I_1)$ and $\bar m(I_2)$ are averages of $m_B$ over sets $U_1\subset\hat I_1$, $U_2\subset\hat I_2$ of isolated sites as in Lemma~\ref{lem:counting}, and the distances between them are at most $C2^{q_2}$. By Lemma~\ref{lem:paths}(b)
+\begin{equation}\label{eq:jump}
+ \norm{\bar m(I_1)-\bar m(I_2)}^2\le C2^{q_2}\,\mathcal E_B(I_1,I_2) .
+\end{equation}
+For fixed $q_1$ and $q_2$ the sum of $\mathcal E_B(I_1,I_2)$ over the good lines, over $B$ and over all jumps of this kind, integrated over $\chi_D$, is at most $Ck_D$ by Lemma~\ref{lem:counting}. We use the Cauchy--Schwarz inequality with weights and get on every good line
+\[
+ \Big(\sum_{\rm jumps}\norm{\bar m(I_1)-\bar m(I_2)}\Big)^2\le\Big(\sum_{\rm jumps}(1+q_1)^2(1+q_2)^22^{q_2}\Big)\Big(\sum_{\rm jumps}\frac{C\,\mathcal E_B(I_1,I_2)}{(1+q_1)^2(1+q_2)^2}\Big) .
+\]
+Every $I_2$ has two ends, so the first factor is at most $C(\log l)^4\sum_{I\in\mathcal I}\abs I\le C(\log l)^4\abs N\le C\delta^4l$. The sum of the second factor over the lines, $B$ and the cells is at most $Ck$.
+
+\emph{The last sum in \eqref{eq:parts}.} The number of sites of the intervals in $\mathcal I$ on all good lines is at most $C\delta^4l^3(\log l)^{-4}$, the densities are at most $C/(\delta^3\abs D)$, and every site lies in at most $C\log l$ of the intervals $\hat I$. Hence by the Cauchy--Schwarz inequality the square of the average over the lines of this sum is at most $C_\delta(\log l)^{-3}\abs D^{-1}\sum_s\norm{m_B(s)}^2$. Since $\norm{m_B(s)}^2\le\norm{f_{B+s}(s+e_a)}^2+\norm{f_{B+s}(s-e_a)}^2$, the sum over $B$, the integral over the labels and the sum over $s$ give at most the weight of the states with a flipped spin next to the hole. By \cite[Lemma 3.2(a)]{I} and \cite[Lemma 2.1]{I} this is at most $Cl^2k$ for the sum over all cells.
+
+\emph{Step 4, the main term.} The second part of the bracket in \eqref{eq:main} is treated as in Step 3, with the coordinate in $D'$ measured from the wall of $D'$ that is opposite to $D$. Let $\eta$ be the hat function on the bonds of the line. On the bond between the sites $\xi$ and $\xi+1$ of $D$ it is $\xi/l_1$. In $D'$ we count the sites here from the wall between $D$ and $D'$, and on the bond between the sites $\xi'$ and $\xi'+1$ it is $1-\xi'/l_2$. On the wall bond it is $1$, but no difference of $m$ belongs to this bond. The sum of its values is $\frac12(l_1+l_2)\le\ell+1$, and the hat functions of the two walls of a cell add up to one on the bonds inside the cell. By \eqref{eq:cstar} the coefficients $\abs{c^*}$ on a line in $D$ and in $D'$ are at most $\eta+C\delta^3$. For the regular differences we use the Cauchy--Schwarz inequality with these weights. Let $\Delta(\xi)$ be the norm of the difference at the position $\xi$, and zero if it is not regular. So the square of the norm of the bracket in \eqref{eq:main} is at most
+\[
+ (1+C\delta)\,\frac{\ell}{\abs{\mathcal S}}\sum_{\rm lines}\sum_\xi\big(\eta(\xi)+C\delta^3\big)\Delta(\xi)^2+\frac C\delta\,\frac1{\abs{\mathcal S}}\sum_{\rm lines}\Big(\sum_{\rm jumps}\norm{\bar m(I_1)-\bar m(I_2)}\Big)^2+\dots,
+\]
+where the dots stand for the last sum in \eqref{eq:parts}. There are $\ell\abs{\mathcal S}$ sites $x$ between the two planes. Hence if we multiply by $\ell^{-2}$ and sum over $x$, the first term becomes $(1+C\delta)$ times the sum of $(\eta+C\delta^3)\Delta^2$ over the lines and $\xi$. \emph{This is where the constant one comes from.} The second term becomes at most $C\delta^{-1}\ell^{-1}\delta^4l\,k\le C\delta^3k$ after summation over everything, and the last one $C_\delta(\log l)^{-3}k$. Every cell has two walls in the direction $e_a$, and the two hat functions add up to one on its bonds. We sum over all pairs of neighbors and all labels, and add the errors of Step 2 with $\norm{u+v}^2\le(1+\delta)\norm u^2+(1+\delta^{-1})\norm v^2$. This proves the claim.
+\end{proof}
+
+\section{Lines with weak and missing bonds}\label{app:lines}
+
+We prove the two lemmas of Section~\ref{sec:lines}. The proofs use only multiplications by real periodic functions, linear combinations of the values at nearby sites with real periodic coefficients, and the maps $u'\mapsto(1-a/\norm{u'})_+u'$ with periodic $a$. All of them commute with the multiplication by a constant phase, so they preserve \eqref{eq:quasi}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:scales}]
+Call $(n,s)$ weak if $\sum_{m=n}^{n+s-1}\vartheta(m)\le\delta$, and strong otherwise.
+
+\emph{Weak pairs.} We have $\Delta_sF(n)=\sum_{m=n}^{n+s-1}v(m)$, so
+\[
+ \ip{\Delta_sF(n)}{\tilde A(n)\Delta_sF(n)}\le s\sum_{m=n}^{n+s-1}\ip{v(m)}{\tilde A(n)v(m)} ,
+\]
+and the same with $\tilde A(n+s)$ in place of $\tilde A(n)$.
+Since $\norm{\tilde P(n)-\tilde P(m)}\le\delta$ and $\tilde P$ has rank one, $\abs{\tilde P(n)v}\le\abs{\tilde P(m)v}+\delta\abs{(1-\tilde P(m))v}$. So $\tilde A(n)\le(1+C\delta)\tilde A(m)$, with $C$ depending on $\alpha$, and the same holds for $\tilde A(n+s)$. In the sum over $n$ every $m$ occurs at most $s$ times. Hence the weak pairs contribute at most $(1+C\delta)X[h]$ for every $s$.
+
+\emph{Strong pairs.} Let $r(n)$ be the smallest integer $r\ge1$ such that the sum of $\vartheta$ over the bonds of $[n-r,n+r]$ is larger than $\delta$, and $r(n)=\infty$ if there is none with $r\le2^{n_0}s_0$. We claim that
+\begin{equation}\label{eq:hardy}
+ X[h]\ge c_\delta\sum_nr(n)^{-2}\norm{h(n)}^2 .
+\end{equation}
+Since $\norm F=\norm h$, we have $\abs{\norm{h(m+1)}-\norm{h(m)}}\le\norm{v(m)}$. Moreover $\norm{(1-\tilde P(m))v(m)}=\sin\vartheta(m)\norm{h(m+1)}\ge\frac2\pi\vartheta(m)\norm{h(m+1)}$. Let $I=[n-r,n+r]$ with $r=r(n)$. For every bond $m$ of $I$ we have $\norm{h(n)}\le\norm{h(m+1)}+\sum_I\norm v$. We take the average over $m$ with the weights $\vartheta(m)$, whose sum over $I$ is larger than $\delta$, and get
+\[
+ \norm{h(n)}\le\frac1\delta\sum_{m\in I}\vartheta(m)\norm{h(m+1)}+\sum_{m\in I}\norm{v(m)}\le\frac C\delta\sum_{m\in I}\norm{v(m)}\le\frac C\delta\,r(n)\,(\mathbf M\norm v)(n) ,
+\]
+where $\mathbf M$ is the maximal function of Hardy and Littlewood, on a cycle with intervals of length at most $L$. It is bounded on $\ell^2$, and $X[h]\ge\alpha\sum\norm v^2$. This proves \eqref{eq:hardy}. It includes the bonds with $\vartheta>\delta$, since there $h$ is zero at both ends.
+
+If $(n,s)$ is strong, then $r(n)\le s$ and $r(n+s)\le s$. Hence the strong pairs contribute at most
+\[
+ 4\sum_n\norm{h(n)}^2\int s^{-2}\one(r(n)\le s)\dd\varpi(s)\le\frac C{n_0}\sum_nr(n)^{-2}\norm{h(n)}^2 ,
+\]
+because the sum of $4^{-j}s_0^{-2}$ over the blocks with $2^{j+1}s_0>r$ is at most $Cr^{-2}$. Now use \eqref{eq:hardy}.
+\end{proof}
+
+Lemma~\ref{lem:line} is a version of \cite[Proposition 5.1]{I} with a potential. In \cite{I} there are phases $\pi_n$ in the definition of $\nabla g$. On $\Z$ they are removed by multiplying $g$ with phases. On a cycle this gives functions $g$ on $\Z$ with $g(n+L)=u\,g(n)$ for a phase $u$, as in \eqref{eq:quasi}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:line}]
+Let $\mathcal E$ be the bracket on the right. Step 1 of the proof of \cite[Proposition 5.1]{I} gives a function $g_1=g+\sum_br_b$, where $r_b$ is supported within distance $\frac l2$ of the weak bond $b$, is zero beyond the first dropped bond on each side, and is at most $\frac12\norm{J_b}$, $J_b=(\nabla g)(b)$, such that $\nabla g_1=0$ on the weak bonds,
+\[
+ \sum_{\rm free}\norm{\nabla g_1}^2\le(1+\delta)\sum_{\rm free}\norm{\nabla g}^2+C\delta\mathcal E,\quad \Lambda_0\norm{g_1-g}^2\le C\delta\mathcal E,\quad\sum{}'\norm{g_1(n)}^2\le C(\beta_0^{-1}+w_0^{-1})\mathcal E .
+\]
+Moreover $\sum V\norm{g_1}^2\le(1+\delta)\sum V\norm g^2+C\delta^{-1}\varkappa^2l^{-1}\sum_b\norm{J_b}^2$, and the last term is at most $C\delta\mathcal E$, because $w_0l\ge\delta^{-2}$ and $\varkappa\le\delta$.
+
+Now let $s$ be the smallest integer with $s\ge\Lambda_0^{-1/2}$. The dropped bonds cut $\Gamma_0$ into segments. For $n$ in a segment let $a(n)$ be the maximum of $\norm{g_1(m)}(1-\abs{n-m}/s)_+$ over the ends $m$ of dropped bonds in this segment, and $a(n)=0$ if there are none. Let
+\[
+ h(n)=\Big(1-\frac{a(n)}{\norm{g_1(n)}}\Big)_+g_1(n) ,
+\]
+and $h(n)=0$ if $g_1(n)=0$.
+The map $(a,u)\mapsto(1-a/\norm u)_+u$ is $u$ minus its projection onto the ball of radius $a$. It does not increase distances in $u$, and it changes by at most $\abs{a-a'}$ if $a$ is changed to $a'$. Hence $\norm{\nabla h}\le\norm{\nabla g_1}+\abs{a(n+1)-a(n)}$ inside the segments, $\norm h\le\norm{g_1}$, $\norm{g_1-h}\le a$, and $h=0$ at the ends of the dropped bonds, so that $\nabla h=0$ on dropped bonds. Since
+\[
+ \sum_n\abs{a(n+1)-a(n)}^2\le\frac Cs\sum{}'\norm{g_1(m)}^2,\qquad\sum_na(n)^2\le Cs\sum{}'\norm{g_1(m)}^2 ,
+\]
+where the first sum runs over the bonds inside the segments, the conditions on $\beta_0$ and $w_0$ give $\sum\norm{\nabla h}^2+\Lambda_0\norm{g-h}^2+\sum V\norm h^2\le(1+C\delta)\sum_{\rm free}\norm{\nabla g}^2+(1+C\delta)\sum V\norm g^2+C\delta\mathcal E$. Finally,
+\[
+ \begin{aligned}
+ \ip{v}{\tilde Av}&=\norm{h(n+1)\cos\vartheta-h(n)}^2+\alpha\sin^2\vartheta\,\norm{h(n+1)}^2\\
+ &\le(1+\delta)\norm{(\nabla h)(n)}^2+(1+C\delta)\,\alpha\vartheta^2\norm{h(n+1)}^2 ,
+ \end{aligned}
+\]
+where we used $\vartheta\le2\varkappa/l$. On a dropped bond $v=0$, because $h=0$ at its ends.
+\end{proof}
+
+\section{The pair function is positive}\label{sec:interval}
+
+\begin{proof}[Proof of Proposition~\ref{prop:certificate}]
+The proof uses interval arithmetic, in a program in C++. By symmetry we write the two points as $m\mp\frac12K$ and use the coordinates $a=\abs m^2+\frac14\abs K^2-1$ and $\tau=\cos\angle(m,K)\in[0,1]$. Then $e=a-y$ and $e'=a+y$ with $y=\abs m\abs K\tau$, and $\overline\Xi$ is $\frac3{2\abs K^2}$ times the integral of $\abs m\,\beta\dd a\dd\tau$. If both points lie in the ball, $\beta$ contains the term $-\theta\abs K^2$. Its integral is $-\theta$ times the volume fraction of the intersection of the two balls and is taken exactly. The rest of the integral is bounded from below, for all $\abs K$ in a short interval at once, by an adaptive subdivision of the $(a,\tau)$-plane. On a box on which $e$ and $e'$ have fixed signs the program uses the mean value form, with derivatives in $a$, $\tau$ and $\abs K$ enclosed by interval arithmetic. On boxes that meet a Fermi surface it uses the natural interval extension. Around $e=e'=0$, where $\beta$ is not bounded, it uses Lemma~\ref{lem:Upos}, $\abs e+\abs{e'}\ge2\max(\abs a,y)$, and the exact integral of $1/\max(\abs a,y)$ over a rectangle. This also covers $\abs K=2$, where the two balls touch. For large $\abs m$ the integrand is estimated with $\abs{\Phi_0(p)-\sqrt\theta p}\le0.911\sqrt\theta\,\abs p^{-3}$ for $\abs p\ge5$. For $0<\abs K\le0.002$ the variables $a$ and $\beta$ are divided by $\abs K$, so that the formulas extend to $\abs K=0$, and for $\abs K\ge10.5$ the program uses $1/\abs K$ as variable and coordinates around one of the balls. All operations are rounded outward. The other estimates are listed after this proof. The run covers $(0,0.002]$, $[0.0019,1.99]$, $[1.988,2.012]$, $[2.01,10.6]$ and $[10.5,\infty)$ with about $3\cdot10^8$ boxes. It proves
+\[
+ \begin{aligned}
+ \overline\Xi&\ge0.047&&\text{for }0<\abs K\le0.002,\\
+ \overline\Xi\max(1,\tfrac14\abs K^2)&>0.005&&\text{for }0.0019\le\abs K\le10.6,\\
+ \abs K^2\overline\Xi&\ge0.44&&\text{for }\abs K\ge10.5 .
+ \end{aligned}
+\]
+A second program, written independently and with the coordinates $\abs p$ and $\abs{p+K}$, gives $\overline\Xi\max(1,\frac14\abs K^2)\ge0.005$ for all $K\ne0$.
+\end{proof}
+
+For orientation, the values are
+\begin{center}\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{c|ccccccccccc}
+$\abs K$&$0.003$&$0.12$&$0.5$&$1$&$1.5$&$1.8$&$2$&$3$&$4$&$10$&$\infty$\\\hline
+$\overline\Xi\max(1,\frac14\abs K^2)$&$0.055$&$0.052$&$0.043$&$0.031$&$0.018$&$0.0147$&$0.021$&$0.094$&$0.123$&$0.149$&$0.153$
+\end{tabular}
+\end{center}
+
+\emph{The limit for large $\abs K$.} It is used in Appendix~\ref{sec:largeK}. Let $\rho=\Phi_0-\sqrt\theta\,p$, so that $\abs{\rho(p)}\le C(1+\abs p)^{-3}$. Let $p$ be fixed, $p'=p+K$ and $\abs K\to\infty$. Then $\cU=(1-\theta)\abs K^2(1+o(1))$ and $\cU-\cV=2e_-+2\sqrt\theta\,K\cdot\rho(p)+O(1)$. Hence $\beta(p,p')$ is equal to $e(p)_--\frac\theta{1-\theta}\big(\rho(p)\cdot K/\abs K\big)^2$ up to terms that tend to zero. For the points $p$ that are nearer to $0$ than to $-K$, $\abs\beta$ is at most $C(1+\abs p)^{-6}$, which is integrable. The points near $-K$ give the same contribution. We take the mean over the directions of $K$. With the Lebesgue measure $\dd p$ it follows that $\abs K^2\overline\Xi(K)$ converges to
+\begin{equation}\label{eq:largeK}
+ \frac45-\frac2{3(1-\theta)}\cdot\frac3{4\pi}\int_{\R^3}\abs{\sqrt\theta\,\Phi_0(p)-\theta p}^2\dd p=0.611\ldots
+\end{equation}
+
+\subsection*{Estimates for the interval computation}
+The program for Proposition~\ref{prop:certificate} uses the following estimates besides interval arithmetic. We use the coordinates $a,y,\tau$ of the proof, and $\cN=\abs{\Phi_0(p)-\Phi_0(p')}^2$. Hence $\cU=\abs e+\abs{e'}-\cN$ and $\cU-\cV=2e_-+2e'_--\cN+\theta\abs K^2$.
+\begin{enumerate}[leftmargin=1.7em]
+\item \emph{Around $e=e'=0$.} We have $\abs m\dd a\dd\tau=\abs K^{-1}\dd a\dd y$ and $\abs e+\abs{e'}=2\max(\abs a,\abs y)$. If $\abs a\le s$, $0\le y\le r$ and $\abs{\cU-\cV}\le v$ on a box, then by Lemma~\ref{lem:Upos} the integral of $\abs m\,\beta$ over it is at least
+\[
+ -\frac{v^2}{4\cdot0.134\,\abs K}\int_{\abs a\le s}\int_0^r\frac{\dd y\dd a}{2\max(\abs a,y)}=-\frac{v^2}{4\cdot0.134\,\abs K}\;s_1\Big(2+\log\frac{s_2}{s_1}\Big),
+\]
+with $s_1=\min(r,s)$ and $s_2=\max(r,s)$.
+\item \emph{Large $\abs m$, for $0.0019\le\abs K\le10.6$.} For $\abs m\ge m_0=\frac12\abs K+8$ both points are outside the ball. With $w=1.822\,(\abs m-\frac12\abs K)^{-3}$ we have $\abs{\cN-\theta\abs K^2}\le\theta(2\abs Kw+w^2)$, and $\cU\ge0.134\,(2\abs m^2+\frac12\abs K^2-2)$. If $w_0$ is the value of $w$ at $m_0$, this part of $\overline\Xi$ is at least
+\[
+ -\frac3{\abs K^2}\,\theta^2\big(2\abs Kw_0+w_0^2\big)^2\,\frac{8}{5}\cdot\frac1{8\cdot0.134}\cdot\frac{m_0^2}{m_0^2-1} .
+\]
+\item \emph{Small $\abs K$.} For $0<\abs K\le0.002$ the program integrates over $\abs a\le16\abs K$. If $a\le-16\abs K$, then $\cN\le(0.195)^2\abs K^2/(\frac{15}{16}\abs a)$, and after the term $-\theta\abs K^2$ is taken out, $\beta$ is $-(\cN+\theta\abs K^2)^2/(4\cU)$. If $a\ge16\abs K$, then $\abs{\cN-\theta\abs K^2}\le1.639\,\theta\abs K^2/e_{\min}$, where $e_{\min}\ge0.93\,a$ is the smallest value of $\abs\cdot^2-1$ on the segment between the points, and $1.639$ bounds $e\,(2\sigma+\sigma^2)$, where $\sigma$ is the norm of $\theta^{-1/2}D\Phi_0-1$. The two parts of $\overline\Xi$ are at least $-0.0005$ and $-0.0011$.
+\item \emph{Large $\abs K$.} For $\abs K\ge10.5$ we have $\abs K^2\overline\Xi=3\int\!\!\int r^2\beta\dd r\dd c$ over the points $p$ with $\abs p\le\abs{p+K}$, where $r=\abs p$ and $c=\cos\angle(p,K)$. For $r\ge5$ we use $\abs{\cN-\theta\abs K^2}\le\theta\abs K(2w+w^2/\abs K)$ with $w=1.822\,r^{-3}$ and $\cU\ge0.134\,(\frac12\abs K^2-2)$.
+\end{enumerate}
+
+\begin{remark}\label{rem:map}
+For a fixed projection of rank one on a growing box, set to zero outside it, the weight $\tr\abs{\hat P(K)}^2/\vol(P)$ is concentrated at $K=0$. So one needs $\Xi(0)\ge0$, and this forces $\cU(p,p)=2\abs{e(p)}$, which is the reason for the form of $\cU$. Let $d=3$, $q(p)=p$, $\mu=1$ and $\theta>0$. For $\Phi=0$ the pairs far from the ball give $\Xi(K)=-\infty$ for every $K\ne0$, because $\beta$ is about $-\theta^2\abs K^4/(8\abs p^2)$ there. This is why we choose a map with $\Phi(p)=\sqrt\theta\,p+O(\abs p^{-3})$ for large $p$. For $\Phi=0$ and small $K$ the pairs with $\abs p\le2$ contribute $\frac12\abs K^2(\frac13-\theta)$ times the density of the filled ball, up to $o(\abs K^2)$. This is negative for $\theta=0.347$. The map $\Phi_0$ in \eqref{eq:Phi} improves the number $\frac13$. Near the Fermi surface it behaves like a multiple of $\abs e^{1/2}$, positive outside and negative inside.
+\end{remark}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{Anderson} P. W. Anderson, Limits on the energy of the antiferromagnetic ground state, Phys. Rev. \textbf{83} (1951), 1260.
+\bibitem{AZN} C. Au, B.-H. Zhao and H. T. Nieh, Phase separation in the Hubbard model, arXiv:cond-mat/9602054.
+\bibitem{Berezin} F. A. Berezin, Covariant and contravariant symbols of operators, Izv. Akad. Nauk SSSR \textbf{36} (1972), 1134--1167.
+\bibitem{BR} W. F. Brinkman and T. M. Rice, Single-particle excitations in magnetic insulators, Phys. Rev. B \textbf{2} (1970), 1324--1338.
+\bibitem{EBHA} E. Eisenberg, R. Berkovits, D. A. Huse and B. L. Altshuler, Breakdown of the Nagaoka phase in the two-dimensional $t$-$J$ model, Phys. Rev. B \textbf{65} (2002), 134437.
+\bibitem{EK} V. J. Emery and S. A. Kivelson, Frustrated electronic phase separation and high-temperature superconductors, Physica C \textbf{209} (1993), 597--621.
+\bibitem{EKL} V. J. Emery, S. A. Kivelson and H. Q. Lin, Phase separation in the $t$-$J$ model, Phys. Rev. Lett. \textbf{64} (1990), 475--478.
+\bibitem{ELV} L. Erd\H os, M. Loss and V. Vougalter, Diamagnetic behavior of sums of Dirichlet eigenvalues, Ann. Inst. Fourier \textbf{50} (2000), 891--907.
+\bibitem{FH} R. L. Frank and A. M. Hansson, Eigenvalue estimates for the Aharonov--Bohm operator in a domain, Oper. Theory Adv. Appl. \textbf{186} (2008), 115--137, arXiv:0710.1089.
+\bibitem{FLU} J. K. Freericks, E. H. Lieb and D. Ueltschi, Segregation in the Falicov--Kimball model, Comm. Math. Phys. \textbf{227} (2002), 243--279.
+\bibitem{GB} M. L. Glasser and J. Boersma, Exact values for the cubic lattice Green functions, J. Phys. A \textbf{33} (2000), 5017--5023.
+\bibitem{G} D. Goel, Two holes bind and magnetic phases coexist in the repulsive Hubbard model, preprint, December 2026, doi:10.5281/zenodo.25442552.
+\bibitem{I} D. Goel, A phase-separated state gives the Hubbard doping energy within $3.6$ percent at strong repulsion and light doping, preprint, December 2026, doi:10.5281/zenodo.25581877.
+\bibitem{III} D. Goel, Splitting into two magnetic phases minimizes the Hubbard doping energy in two dimensions to leading order at strong repulsion and light doping, preprint, December 2026, doi:10.5281/zenodo.25584890.
+\bibitem{IV} D. Goel, Light doping makes the strongly repulsive Hubbard model ferromagnetic on the scale of the holes, preprint, December 2026, doi:10.5281/zenodo.25586832.
+\bibitem{V} D. Goel, Strong repulsion gives the holes in the Hubbard model the energy of a liquid drop at every light doping, preprint, December 2026, doi:10.5281/zenodo.25587401.
+\bibitem{VI} D. Goel, Strong enough repulsion gathers any fixed number of holes in the Hubbard model into one connected ferromagnetic region, preprint, December 2026, doi:10.5281/zenodo.25587909.
+\bibitem{VII} D. Goel, Strong enough repulsion makes large drops of holes round in the square and cubic Hubbard models, preprint, December 2026, doi:10.5281/zenodo.25589815.
+\bibitem{VIII} D. Goel, Strong exchange separates electrons and holes in the $t$-$J$ model into two phases at every density, preprint, December 2026, doi:10.5281/zenodo.25589225.
+\bibitem{IX} D. Goel, Light doping splits the 3D $t$-$J$ model into hole-free and hole-rich phases at every fixed weak exchange, preprint, December 2026, doi:10.5281/zenodo.25595349.
+\bibitem{XIII} D. Goel, Light doping splits the Hubbard model into an undoped phase and a hole-rich phase at every fixed strong repulsion $U$, preprint, December 2026, doi:10.5281/zenodo.25599281.
+\bibitem{ITKAI} P. A. Igoshev, M. A. Timirgazin, A. A. Katanin, A. K. Arzhnikov and V. Yu. Irkhin, Incommensurate magnetic order and phase separation in the two-dimensional Hubbard model with nearest- and next-nearest-neighbor hopping, Phys. Rev. B \textbf{81} (2010), 094407.
+\bibitem{IZKI} P. A. Igoshev, A. V. Zarubin, A. A. Katanin and V. Yu. Irkhin, Ferromagnetism, spiral magnetic structures and phase separation in the two-dimensional Hubbard model, J. Magn. Magn. Mater. \textbf{324} (2012), 3601--3604, arXiv:1106.5842.
+\bibitem{KLS} T. Kennedy, E. H. Lieb and B. S. Shastry, Existence of N\'eel order in some spin-$\frac12$ Heisenberg antiferromagnets, J. Stat. Phys. \textbf{53} (1988), 1019--1030.
+\bibitem{LW} A. Laptev and T. Weidl, Sharp Lieb--Thirring inequalities in high dimensions, Acta Math. \textbf{184} (2000), 87--111.
+\bibitem{LY} P. Li and S. T. Yau, On the Schr\"odinger equation and the eigenvalue problem, Comm. Math. Phys. \textbf{88} (1983), 309--318.
+\bibitem{LiebFlux} E. H. Lieb, Flux phase of the half-filled band, Phys. Rev. Lett. \textbf{73} (1994), 2158--2161.
+\bibitem{LiebReview} E. H. Lieb, The Hubbard model: some rigorous results and open problems, arXiv:cond-mat/9311033.
+\bibitem{Nagaoka} Y. Nagaoka, Ferromagnetism in a narrow, almost half-filled $s$ band, Phys. Rev. \textbf{147} (1966), 392--405.
+\bibitem{OHZ} J. Oitmaa, C. J. Hamer and Zheng Weihong, Heisenberg antiferromagnet and the $XY$ model at $T=0$ in three dimensions, Phys. Rev. B \textbf{50} (1994), 3877--3893.
+\bibitem{Okabe} T. Okabe, Spin-wave instability in itinerant ferromagnets, Phys. Rev. B \textbf{57} (1998), 403--411.
+\bibitem{PL} W. O. Putikka and M. U. Luchini, Limits on phase separation for two-dimensional strongly correlated electrons, Phys. Rev. B \textbf{62} (2000), 1684--1687, arXiv:cond-mat/9912294.
+\bibitem{SKA} B. S. Shastry, H. R. Krishnamurthy and P. W. Anderson, Instability of the Nagaoka ferromagnetic state of the $U=\infty$ Hubbard model, Phys. Rev. B \textbf{41} (1990), 2375--2379.
+\bibitem{SQT} S.-Q. Shen, Z.-M. Qiu and G.-S. Tian, The Nagaoka state and its stability in the one-band Hubbard model, Phys. Lett. A \textbf{178} (1993), 426--430.
+\bibitem{Tian} G.-S. Tian, Stability of the Nagaoka state in the one-band Hubbard model, Phys. Rev. B \textbf{44} (1991), 4444--4448.
+\bibitem{Trugman} S. A. Trugman, Exact results for the $U=\infty$ Hubbard model, Phys. Rev. B \textbf{42} (1990), 6612--6613.
+\bibitem{Visscher} P. B. Visscher, Phase separation instability in the Hubbard model, Phys. Rev. B \textbf{10} (1974), 943--945.
+\bibitem{Watson} G. N. Watson, Three triple integrals, Quart. J. Math. \textbf{10} (1939), 266--276.
+\bibitem{WhSc} S. R. White and D. J. Scalapino, Phase separation and stripe formation in the two-dimensional $t$-$J$ model: a comparison of numerical results, Phys. Rev. B \textbf{61} (2000), 6320--6326, arXiv:cond-mat/9907375.
+\bibitem{Wilson} R. M. Wilson, Graph puzzles, homotopy, and the alternating group, J. Combin. Theory Ser. B \textbf{16} (1974), 86--96.
+\bibitem{ZB} Y. Zhang and C. D. Batista, Exact Nagaoka-to-spiral transition in the doped infinite-$U$ triangular lattice, arXiv:2607.20726.
+\end{thebibliography}
+
+\end{document}
