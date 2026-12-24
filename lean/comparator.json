@@ -1,0 +1,29 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "HubbardTexture.theorem_1_1",
+    "HubbardTexture.theorem_1_2_energy",
+    "HubbardTexture.theorem_1_2_states",
+    "HubbardTexture.theorem_1_2_energy_iterated",
+    "HubbardTexture.theorem_1_2_states_iterated",
+    "HubbardTexture.theorem_1_3",
+    "HubbardTexture.theorem_5_3_continuum",
+    "HubbardTexture.theorem_5_3_lattice",
+    "HubbardTexture.theorem_2_1",
+    "HubbardDoping.eInfty_genuine",
+    "HubbardDoping.scalingSequence_exists",
+    "HubbardDoping.section_1_3_undoped_energy",
+    "HubbardDoping.section_1_3_minimal_energy",
+    "HubbardCoexistence.section_1_1_exchange_density",
+    "HubbardCoexistence.joint_limits_exist",
+    "HubbardCoexistence.iterated_limits_exist"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

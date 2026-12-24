@@ -1,0 +1,34 @@
+# Splitting into Two Magnetic Phases Minimizes the 3D Hubbard Doping Energy to Leading Order at Strong Repulsion and Light Doping
+
+Lean 4 formalization of the theorems of the paper with this title by Dave Goel ([doi:10.5281/zenodo.25583913](https://doi.org/10.5281/zenodo.25583913)).
+
+The Hubbard model describes electrons that hop on a lattice and repel each other on the same site. The theorems concern its lowest energies and ground states on the simple cubic lattice at strong repulsion $`U`$ and small hole density. The statements on energies and ground states are about the actual Hamiltonians on the fermionic Fock space of the torus $`(\mathbb{Z}/L\mathbb{Z})^3`$. Theorem 1.3 is about Schrödinger operators in a turning background (a texture), and Theorem 5.3 bounds a quadratic form on projections.
+
+All five theorems of the paper are proved from Lean's three axioms alone. No outside result is assumed. This includes the positivity of an explicit function of one variable, which the paper verifies with a computer. Here Lean's kernel checks a certificate for it.
+
+## What is compared
+
+`lean/RegistryChallenge.lean` has the definitions and sixteen theorems. It imports Mathlib only. The libraries in `lean/HubbardTexture/`, `lean/HubbardDoping/` and `lean/HubbardCoexistence/` prove the theorems, and `lean/RegistrySolution.lean` collects them.
+
+Notation: $`N = L^3`$ with $`L \ge 4`$ even, $`U > 0`$, $`J = 4/U`$, $`R = J^{-1/5}`$, $`\delta = h/N`$. $`E_h`$ and $`F_h`$ are the ground energies of the Hubbard and the projected t-J Hamiltonian with $`N - h`$ electrons. The hopping amplitude is 1, and the interaction of the Hubbard model is $`\frac U2 \sum_x (n_x - 1)^2`$. $`X_h = E_h - E_0 - h(U/2 - 6)`$ and $`Y_h = F_h - F_0 + 6h`$. Further, $`K_3 = \frac35 (6\pi^2)^{2/3}`$, $`a`$ is the exchange density of the undoped state, that is, the limit of $`-F_0/(JN)`$, $`\rho_* = (3a/(2K_3))^{3/5}`$ and $`\kappa_3 = \frac53 K_3 \rho_*^{2/3}`$.
+
+1. **Infinite repulsion** (Theorem 1.1): `theorem_1_1`. Let $`e_\infty(\rho)`$ be the lower limit, along even tori with $`L \to \infty`$ and $`h/N \to \rho`$, of the lowest kinetic energy per site over all states with $`h`$ holes and no doubly occupied site. It is measured from the bottom of the band: 6 is added to the hopping energy for each hole. Then $`\rho^{-5/3} e_\infty(\rho) \to K_3`$ as $`\rho > 0`$ tends to 0. The same holds with the upper limit.
+2. **Doping energy** (Theorem 1.2): `theorem_1_2_energy`, `theorem_1_2_energy_iterated`. Along even tori let $`R \to \infty`$, $`L/R \to \infty`$ and $`\delta R^3 \to c`$ with $`0 < c < \rho_*`$. Then $`R^2 X_h/h`$ and $`R^2 Y_h/h`$ converge to $`\kappa_3`$. The same holds with the thermodynamic limit first, without the claim that the inner limit exists.
+3. **Two phases** (Theorem 1.2): `theorem_1_2_states`, `theorem_1_2_states_iterated`. Along the same sequences, with the same $`c`$, every translation-averaged local spin limit of ground states of either model, pure or mixed, is the mixture $`\frac{c}{\rho_*}\,\omega_{\mathrm{sat}} + (1-\frac{c}{\rho_*})\,\omega_{\mathrm{AF}}`$ of a saturated state and an antiferromagnetic energy minimizer. Both are translation invariant. Saturated means that the spins of every finite window are in totally symmetric states. The minimizer has the lowest Heisenberg energy density. The same holds for the limits that one gets with the thermodynamic limit first.
+4. **An inequality for textures** (Theorem 1.3): `theorem_1_3`. For $`\alpha \ge 0.653`$, every $`\mu > 0`$, an open set $`\Omega \subset \mathbb{R}^3`$ of finite volume and a smooth map $`\chi`$ from $`\Omega`$ to the unit vectors of $`\mathbb{C}^m`$, the values $`\lambda_j`$ of the variational principle for $`-(\nabla + iA)^2 + \alpha W`$ with Dirichlet conditions, where $`A = -i\langle\chi, \nabla\chi\rangle`$ and $`W = |\nabla\chi|^2 - |\langle\chi, \nabla\chi\rangle|^2`$, satisfy $`\sum_j (\mu - \lambda_j)_+ \le \frac{1}{15\pi^2}\, \mu^{5/2} |\Omega|`$.
+5. **A bound by pairs of momenta** (Theorem 5.3): `theorem_5_3_continuum`, `theorem_5_3_lattice`. Let $`\Gamma \le P`$ be projections on $`L^2(\mathbb{R}^d; \mathbb{C}^m)`$ or $`\ell^2(\mathbb{Z}^d; \mathbb{C}^m)`$, with $`P`$ a field of projections $`P(x)`$ of finite volume $`\mathrm{vol}(P) = \int \mathrm{tr}\,P(x)\,dx`$ and $`\Gamma`$ of finite rank. The form is $`\mathcal{Q}_\theta(\Gamma) = \frac12 \iint \big(w(p) + w(p') - \theta\, w(p-p')\big)\, \mathrm{Re}\,\mathrm{tr}\, \Gamma(p,p')\, \widehat P(p'-p)\,dp\,dp'`$. (For $`w(p) = |p|^2`$, a smooth texture $`\chi`$ and orbitals $`\chi f_j`$ with smooth $`f_j`$ of compact support in $`\Omega`$, this is the kinetic energy of the orbitals minus $`\theta \sum_j \int W |f_j|^2`$.) With $`\mu`$ subtracted for each particle, the form lies above the value $`-\mathrm{vol}(P) \int (w(p) - \mu)_-\,dp`$ of the free gas by at least $`\int \mathrm{tr}\,|\widehat P(K)|^2\, \Xi(K)\,dK`$, with the pair function $`\Xi`$ of equation (5.4), which does not depend on $`P`$. Here $`\widehat f(p) = \int e^{-ip\cdot x} f(x)\,dx`$, and the integrals over momenta are taken with $`dp/(2\pi)^d`$. The conditions are those of the paper.
+6. **The general lower bound for holes** (Theorem 2.1): `theorem_2_1`. For a dilute gas of $`h`$ holes in any spin state without doubly occupied sites, $`\langle K\rangle`$ (again with 6 added for each hole) plus a penalty $`Q_0 \varepsilon^2`$ for each hole outside a set $`\Omega`$ is at least $`(\mu - \zeta\varepsilon^2)\, h - (1+\zeta)\,\frac{1}{15\pi^2}\,\mu^{5/2}|\Omega|`$. Here $`0 < \zeta < 1`$ and $`M_0 \ge 1`$ are arbitrary, $`\varepsilon`$ is small enough, $`L \ge C_1/\varepsilon`$ and $`0 < \mu \le M_0 \varepsilon^2`$.
+7. **Supporting facts:** `section_1_1_exchange_density` (the exchange density exists and is positive), `section_1_3_undoped_energy` ($`-F_0/J`$ is the largest expectation of the exchange sum, so $`a`$ is the limit of $`-F_0/(JN)`$), `section_1_3_minimal_energy` ($`a`$ is the largest singlet density of translation invariant spin states, and it is attained, so $`\omega_{\mathrm{AF}}`$ is a state of minimal energy density), `eInfty_genuine` (for all small $`\rho > 0`$ the quantity whose lower limit is $`e_\infty(\rho)`$ is bounded, along a nontrivial filter), `scalingSequence_exists` (sequences as in 2. exist), `joint_limits_exist` and `iterated_limits_exist` (for every $`c > 0`$, ground states with a translation-averaged local spin limit exist along some such sequence, and with the thermodynamic limit first).
+
+The theorems compare energies and local states. They do not say that the holes form one connected region.
+
+The guide in the [`lean` folder](lean/README.md) explains the definitions, the structure of the proofs and where they differ from the paper.
+
+## Check it
+
+```bash
+cd lean
+./scripts/check.sh
+```
+
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `LICENSE`.
